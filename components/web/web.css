@@ -1,0 +1,65 @@
+/* The Web Development page only. Everything is scoped under .wd. */
+.wd { --wd-accent: #4a63e7; --wd-accent-2: #8b5cf6; --wd-panel: #fbfaf7; --wd-code: #15161c; --wd-metal-1: #d9d7d2; --wd-metal-2: #a9a6a0; --wd-metal-3: #6f6c67; }
+:root[data-theme="dark"] .wd { --wd-accent: #8fa2ff; --wd-accent-2: #b79bff; --wd-panel: #25222a; --wd-code: #101116; --wd-metal-1: #77747c; --wd-metal-2: #4a474f; --wd-metal-3: #2a282e; }
+
+.wd-wide { width: 100%; padding-inline: 20px; }
+@media (min-width: 768px) { .wd-wide { padding-inline: clamp(58px, 5.5vw, 80px); } }
+.wd-label { font-family: var(--font-sans); letter-spacing: .09em; text-transform: uppercase; }
+.wd-code-font { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+
+/* the soft colour drifting behind the top of the page */
+.wd-aurora { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .28; pointer-events: none; }
+.wd-grid { background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 44px 44px; mask-image: radial-gradient(70% 70% at 60% 40%, #000, transparent); }
+.wd-caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 1px; vertical-align: text-bottom; background: #cdd3ff; }
+
+.wd-room { overflow-x: clip; } /* clip, not hidden: hidden would stop the stage sticking */
+.wd-outline { color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--fg) 14%, transparent); }
+
+/* the laptop */
+.wd-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.wd-lid-front { background: linear-gradient(160deg, #2b2a2e, #0c0c0e 55%); box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.wd-lid-back { background: linear-gradient(150deg, var(--wd-metal-1), var(--wd-metal-2) 60%, var(--wd-metal-3)); }
+/* brushed aluminium, a little lighter where the light catches it */
+.wd-deck { background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,.16) 44%, transparent 68%), linear-gradient(180deg, var(--wd-metal-2), var(--wd-metal-1) 24%, var(--wd-metal-1) 80%, var(--wd-metal-2)); }
+.wd-hinge { background: #0c0c0e; } /* one flat dark bar, as dark as the screen's frame above it */
+.wd-well { left: 10.5%; top: 7.5%; width: 79%; height: 55%; background: #08080a; box-shadow: inset 0 1px 4px rgba(0,0,0,.8); }
+.wd-key { border-radius: .55cqw; background: linear-gradient(180deg, #2c2d32, #17181c); box-shadow: inset 0 -1px 0 rgba(0,0,0,.7); } /* no light line along the top of a key */
+/* the backlight: a faint glow of the site's colour, brighter as the wave goes by */
+.wd-keylight { opacity: .04; background: radial-gradient(90% 90% at 50% 60%, var(--key-light), transparent 75%); }
+.wd-speaker { background: radial-gradient(circle, rgba(20,20,24,.72) 34%, transparent 40%) 0 0 / .78cqw .78cqw; }
+.wd-trackpad { background: linear-gradient(180deg, color-mix(in srgb, var(--wd-metal-1) 82%, #000), var(--wd-metal-1)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.2), inset 0 1px 3px rgba(0,0,0,.16); }
+.wd-lip { background: linear-gradient(180deg, var(--wd-metal-2), var(--wd-metal-3)); } /* starts as dark as the deck ends, so no bright seam */
+.wd-rim { background: linear-gradient(180deg, var(--wd-metal-2), var(--wd-metal-3)); }
+.wd-glare { background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.22) 48%, transparent 62%); }
+
+.wd-dialog { border: 0; padding: 0; max-width: none; max-height: none; width: 100vw; height: 100dvh; background: #0e0f13; color: #f0eee9; }
+.wd-dialog::backdrop { background: rgba(8,8,12,.82); }
+
+/* the exploded view of the three layers */
+.wd-slab { border: 1px solid color-mix(in srgb, var(--layer) 70%, transparent); background: color-mix(in srgb, var(--layer) 18%, var(--wd-panel)); }
+.wd-slab-side { background: color-mix(in srgb, var(--layer) 55%, #14131a); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wd-drift { animation: wd-drift 14s ease-in-out infinite alternate; }
+  .wd-bob { animation: wd-bob 6s ease-in-out infinite alternate; }
+  .wd-caret { animation: wd-blink 1s steps(1) infinite; }
+  .wd-sweep { animation: wd-sweep 5.5s ease-in-out infinite; }
+  .wd-packet { animation: wd-packet var(--time, 2.4s) cubic-bezier(.45,0,.55,1) infinite; }
+  .wd-ping { animation: wd-ping 1.8s ease-out infinite; }
+  .wd-keylight { animation: wd-keylight .9s ease-out both; }
+  /* the entrance of the top of the page. `backwards`: hidden only while waiting its turn */
+  .wd-letter { animation: wd-letter .7s cubic-bezier(.2,.9,.2,1) backwards; }
+  .wd-rise { animation: wd-rise .7s cubic-bezier(.2,.8,.2,1) backwards; }
+  .wd-draw { stroke-dasharray: 1 2; animation: wd-draw .9s .75s cubic-bezier(.2,.8,.2,1) backwards; }
+}
+.wd-still, .wd-still * { animation-play-state: paused !important; }
+@keyframes wd-drift { from { transform: translate3d(-6%, -4%, 0) scale(1); } to { transform: translate3d(8%, 6%, 0) scale(1.18); } }
+@keyframes wd-bob { from { translate: 0 -7px; } to { translate: 0 7px; } }
+@keyframes wd-blink { 50% { opacity: 0; } }
+@keyframes wd-sweep { 0%, 55% { transform: translateX(-120%); } 90%, 100% { transform: translateX(120%); } }
+@keyframes wd-packet { 0% { transform: translateZ(var(--from)); opacity: 0; } 12%, 85% { opacity: 1; } 100% { transform: translateZ(var(--to)); opacity: 0; } }
+@keyframes wd-keylight { 0% { opacity: .04; } 28% { opacity: .75; } 100% { opacity: .04; } }
+@keyframes wd-letter { from { opacity: 0; transform: translateY(.55em) rotateX(-75deg); } }
+@keyframes wd-rise { from { opacity: 0; transform: translateY(26px); } }
+@keyframes wd-draw { from { stroke-dashoffset: 1; opacity: 0; } }
+@keyframes wd-ping { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(2.6); opacity: 0; } }

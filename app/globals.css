@@ -1,26 +1,136 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --bg: #efece8;
+  --bg-soft: #e6e2dd;
+  --fg: #1a1818;
+  --muted: #7b7672;
+  --line: rgba(26, 24, 24, 0.12);
+  --card: #faf8f4;
+  --nav: rgba(236, 233, 228, 0.85);
+  --wall: #dfdbd6;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1b1718; /* warm near-black, measured from the reference's dark theme */
+  --bg-soft: #221e1f;
+  --fg: #efece8;
+  --muted: #9a948f;
+  --line: rgba(239, 236, 232, 0.14);
+  --card: #262222;
+  --nav: rgba(30, 26, 27, 0.85);
+  --wall: #1f1b1c;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-onest), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html { background: var(--bg); scrollbar-gutter: stable; } /* the page must not jump sideways when the popup hides the scrollbar */
+
+/* Themed scrollbars. color-mix stays inline so each element resolves its own --fg (the hire popup overrides it). */
+/* Both standard properties are guarded: some Safari versions know scrollbar-width only, which would switch off the fallback below. */
+@supports (scrollbar-color: auto) {
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--fg) 28%, transparent) transparent; }
 }
+/* Fallback for browsers without scrollbar-color. It must stay guarded: Chrome ignores these when the standard properties apply. */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 999px; background: color-mix(in srgb, var(--fg) 28%, transparent) padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--fg) 45%, transparent); }
+}
+:root[data-theme="dark"] body {
+  background-image:
+    repeating-linear-gradient(135deg, transparent 0 6px, rgba(128,128,128,.025) 6px 7px),
+    linear-gradient(180deg, #1a1617 0%, #1b1718 14%, #1f1b1c 28%, #221d1e 52%, #1e1a1b 68%, #171414 88%, #151212 100%);
+  background-attachment: fixed;
+}
+/* The hero is a sheet resting on the page: rounded bottom corners with a soft shadow onto the next section.
+   It repeats the body's background (fixed, so the two line up exactly). */
+.hero-panel {
+  border-radius: 0 0 clamp(1.5rem, 2.6vw, 2.25rem) clamp(1.5rem, 2.6vw, 2.25rem);
+  background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(128,128,128,.025) 6px 7px) fixed, var(--bg);
+  box-shadow: 0 1px 0 var(--line), 0 18px 38px -14px rgba(0,0,0,.22);
+}
+:root[data-theme="dark"] .hero-panel {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 6px, rgba(128,128,128,.025) 6px 7px) fixed,
+    linear-gradient(180deg, #1a1617 0%, #1b1718 14%, #1f1b1c 28%, #221d1e 52%, #1e1a1b 68%, #171414 88%, #151212 100%) fixed,
+    var(--bg);
+  box-shadow: 0 1px 0 var(--line), 0 20px 40px -14px rgba(0,0,0,.65);
+}
+/* My Story backdrop. Registering the glow colours lets them blend from one chapter to the next. */
+@property --glow-a { syntax: "<color>"; inherits: true; initial-value: #f2a681; }
+@property --glow-b { syntax: "<color>"; inherits: true; initial-value: #b3b6e8; }
+
+/* the pale base fades into the page colour at the top and bottom, so there is no hard seam with the neighbours */
+.story-section { background: linear-gradient(180deg, transparent, var(--story-base) 40vh, var(--story-base) calc(100% - 40vh), transparent); --story-base: #faf8f5; }
+:root[data-theme="dark"] .story-section { --story-base: #181516; }
+
+.story-backdrop { position: absolute; inset: 0; background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(128,128,128,.025) 6px 7px); transition: --glow-a 1s ease, --glow-b 1s ease; }
+/* oversized, so the slow drift never shows an edge */
+.story-glows {
+  position: absolute; inset: -8%;
+  background:
+    radial-gradient(40% 56% at 7% 11%, var(--glow-a) 0%, color-mix(in srgb, var(--glow-a) 55%, transparent) 42%, transparent 100%),
+    radial-gradient(40% 54% at 94% 91%, var(--glow-b) 0%, color-mix(in srgb, var(--glow-b) 55%, transparent) 42%, transparent 100%);
+  animation: blob-drift 10s ease-in-out infinite;
+}
+/* dark: a deep ember glow behind the year, a navy one lower right, over a fine dot grid */
+:root[data-theme="dark"] .story-backdrop { background: radial-gradient(circle, rgba(255,255,255,.07) 1px, transparent 1.5px) 0 0 / 32px 32px; }
+:root[data-theme="dark"] .story-glows {
+  background:
+    radial-gradient(38% 52% at 22% 46%, color-mix(in srgb, color-mix(in srgb, var(--glow-a), #b8430f 62%) 33%, transparent) 0%, transparent 100%),
+    radial-gradient(40% 48% at 82% 82%, color-mix(in srgb, var(--glow-b) 15%, transparent) 0%, transparent 100%);
+}
+
+html.theme-fade, html.theme-fade * { transition: background-color .5s ease, color .5s ease, border-color .5s ease !important; }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(128,128,128,.025) 6px 7px);
+}
+
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+.eyebrow { font-size: .8125rem; color: color-mix(in srgb, var(--fg) 70%, transparent); display: inline-flex; align-items: center; gap: .5rem; }
+.eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+.mono { font-family: var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+.story-range { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace; font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #5c3a3d; }
+:root[data-theme="dark"] .story-range { color: #d8c5c6; }
+.story-date { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace; font-size: .74rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--fg) 72%, transparent); }
+.btn { display: inline-flex; align-items: center; gap: .75rem; border-radius: 999px; padding: .75rem 1.5rem; font-size: .8125rem; font-weight: 500; border: 1px solid var(--line); transition: transform .3s cubic-bezier(.2,.8,.2,1), background .3s; }
+.btn:hover { transform: translateY(-2px); }
+.btn-solid { background: var(--fg); color: var(--bg); border-color: var(--fg); padding: .375rem .375rem .375rem 1.4rem; }
+
+/* Desktop nav: an underline grows from the left on hover. The current page has its own sliding underline instead. */
+.nav-link::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 1px; background: currentColor; opacity: .5; transform: scaleX(0); transform-origin: left; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.nav-link:hover::after, .nav-link:focus-visible::after { transform: scaleX(1); }
+.nav-link[data-underlined]::after { content: none; }
+/* The pull-cord would hang over the open mobile menu. visibility, not just opacity: the bulb sets its own pointer-events. */
+.rope-anchor { transition: opacity .2s, visibility .2s; }
+html[data-nav-open] .rope-anchor { opacity: 0; visibility: hidden; }
+
+/* Where the pull-cord hangs: just outside the content column, but never off the screen. */
+.rope-anchor { left: min(calc(50% + 606px), calc(100% - 28px)); }
+
+@keyframes caret-blink { 50% { opacity: 0; } }
+@keyframes bulb-swing { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@keyframes blob-drift { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(3%, -4%) scale(1.08); } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

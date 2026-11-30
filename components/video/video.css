@@ -1,0 +1,50 @@
+/* The Video Editor page: an editing desk in the site's paper colours, light and dark. */
+.ve {
+  --ve-accent: #71866a;
+  --ve-accent-ink: #4f6249; /* accent for small text on paper */
+  --ve-stage: #e6e7df;
+  --ve-panel: #faf8f4;
+  --ve-film: #1c1e1a;
+  --ve-hole: #efece8;
+}
+:root[data-theme="dark"] .ve {
+  --ve-accent: #9fb596;
+  --ve-accent-ink: #b4c9ab;
+  --ve-stage: #1f231e;
+  --ve-panel: #262622;
+  --ve-film: #101110;
+  --ve-hole: #3a3d37;
+}
+
+.ve-wide { width: 100%; padding-inline: 20px; }
+@media (min-width: 768px) { .ve-wide { padding-inline: clamp(58px, 5.5vw, 80px); } }
+
+/* small spaced-out labels, in the site's own typeface */
+.ve-label { font-family: var(--font-sans); letter-spacing: .09em; text-transform: uppercase; }
+
+/* the room the ring turns in. `clip`, not `hidden`: hidden would stop the stage sticking */
+.ve-room {
+  overflow-x: clip;
+  background:
+    radial-gradient(60% 46% at 50% 42%, color-mix(in srgb, var(--ve-accent) 24%, transparent), transparent 100%),
+    linear-gradient(180deg, transparent, var(--ve-stage) 18%, var(--ve-stage) 82%, transparent);
+}
+/* the pool of light the ring stands in */
+.ve-floor { background: radial-gradient(50% 50%, color-mix(in srgb, var(--ve-accent) 38%, transparent), transparent 100%); }
+
+.ve-card { backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 24px 50px -20px rgba(0,0,0,.55); }
+
+/* film stock: a dark strip with a row of sprocket holes */
+.ve-film { background: var(--ve-film); color: #f1eee8; }
+.ve-sprockets { height: 9px; background: repeating-linear-gradient(90deg, transparent 0 7px, var(--ve-hole) 7px 17px, transparent 17px 24px); }
+
+/* the editing timeline */
+.ve-ruler { height: 8px; background: repeating-linear-gradient(90deg, var(--muted) 0 1px, transparent 1px 12px); opacity: .45; }
+.ve-wave { background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px); mask-image: linear-gradient(90deg, #000, rgba(0,0,0,.35) 22%, #000 38%, rgba(0,0,0,.5) 61%, #000 74%, rgba(0,0,0,.3)); }
+
+/* the fallback row, used with reduced motion or where the ring does not fit */
+.ve-row { scrollbar-width: none; }
+.ve-row::-webkit-scrollbar { display: none; }
+
+.ve-dialog { border: 0; padding: 0; max-width: none; max-height: none; width: 100vw; height: 100dvh; background: #0f100e; color: #f1eee8; }
+.ve-dialog::backdrop { background: rgba(10,8,8,.8); }

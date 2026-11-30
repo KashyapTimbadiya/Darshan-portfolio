@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# original video, over GitHub's 100 MB limit (the site uses public/work/web/shakti-mind.mp4)
+/public/work/video/shakti_mind.mp4

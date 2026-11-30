@@ -1,0 +1,31 @@
+/* The Graphic Design page: a drafting sheet in the site's paper colours, light and dark. */
+.gd { --gd-accent: #a44d22; --gd-stage: #e7e3dc; --gd-paper: #fbfaf6; --gd-ink: #1a1818; }
+:root[data-theme="dark"] .gd { --gd-accent: #e0855a; --gd-stage: #242021; --gd-paper: #ece8e1; }
+
+/* edge to edge, with comfortable side space */
+.gd-wide { width: 100%; padding-inline: 20px; }
+@media (min-width: 768px) { .gd-wide { padding-inline: clamp(58px, 5.5vw, 80px); } }
+
+/* small spaced-out labels, in the site's own typeface (Onest) like everything else on the page */
+.gd-mono { font-family: var(--font-sans); letter-spacing: .09em; text-transform: uppercase; }
+.gd-stage {
+  background:
+    radial-gradient(70% 60% at 50% 0%, color-mix(in srgb, var(--gd-accent) 12%, transparent), transparent),
+    var(--gd-stage);
+  border: 1px solid var(--line);
+}
+.gd-reflect { -webkit-box-reflect: below 10px linear-gradient(transparent 72%, rgba(0,0,0,.16)); }
+/* the rows loop endlessly. They are held only while someone tabs through one (so a mouse never stops it),
+   and with reduced motion they stand still and can be swiped */
+.gd-marquee { overflow: clip; }
+.gd-marquee[data-tabbing] { overflow-x: auto; }
+.gd-marquee[data-tabbing] .gd-marquee-track { transform: none !important; }
+@media (prefers-reduced-motion: reduce) { .gd-marquee { overflow-x: auto; } .gd-marquee-track { transform: none !important; } }
+
+/* the case study's giant title. From 900px up it is sized to leave room beside it for the design counter,
+   so the two share one line (89vw is the width between the side margins; the title is about 7.9 letters-heights wide) */
+.gd-case-title { font-size: clamp(3rem, 10vw, 11rem); }
+@media (min-width: 900px) { .gd-case-title { font-size: min(11rem, calc((89vw - 262px) / 7.9)); } }
+
+.gd-dialog { border: 0; padding: 0; max-width: none; max-height: none; width: 100vw; height: 100dvh; background: var(--bg); color: var(--fg); }
+.gd-dialog::backdrop { background: rgba(10,8,8,.7); }
