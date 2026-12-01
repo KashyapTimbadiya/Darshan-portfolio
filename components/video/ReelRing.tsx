@@ -6,7 +6,8 @@ import { nextWithVideo, type Reel } from "@/lib/video-work";
 import { ReelCaption } from "./ReelCaption";
 import { ReelCard } from "./ReelCard";
 import { ReelTimeline } from "./ReelTimeline";
-import { STEP_VH, type RingGeometry } from "./ring-math";
+import { distanceFromFront, STEP_VH, type RingGeometry } from "./ring-math";
+import { useCardPointer } from "./use-card-pointer";
 import { useReelScroll } from "./use-reel-scroll";
 import { useRingDrag } from "./use-ring-drag";
 import { useVisitorBusy } from "./use-visitor-busy";
@@ -95,6 +96,11 @@ export function ReelRing({ reels, geometry, paused, onOpen, bringToFront }: Reel
   };
 
   const choose = useCallback((i: number) => (i === index ? onOpen(i) : goTo(i)), [index, onOpen, goTo]);
+  const reach = useCallback((i: number) => {
+    const distance = distanceFromFront(i, turn.get(), count);
+    return distance * geometry.step < 80 ? distance : null; // the same limit as a card's own (see ReelCard)
+  }, [turn, count, geometry.step]);
+  const pointer = useCardPointer(cards, reach, choose);
   const register = useCallback((i: number, element: HTMLButtonElement | null) => { cards.current[i] = element; }, []);
 
   return (
@@ -102,6 +108,9 @@ export function ReelRing({ reels, geometry, paused, onOpen, bringToFront }: Reel
       <div ref={stage} className="sticky top-0 flex h-[100svh] flex-col px-5 pb-5 pt-[92px]">
         <div
           {...drag}
+          onClick={pointer.onClick}
+          onPointerDown={(e) => { pointer.notePress(e); drag.onPointerDown(e); }}
+          onPointerMove={(e) => { drag.onPointerMove(e); pointer.showCursor(e); }}
           onWheel={() => { heading.current = null; }}
           data-lenis-prevent-touch // or its own touch-end handling would cancel the turn that follows a swipe
           role="group"

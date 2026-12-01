@@ -32,7 +32,8 @@ export function ReelCard({ reel, index, count, geometry, turn, front, withVideo,
       tabIndex={front ? 0 : -1}
       aria-hidden={!front}
       aria-label={`Play ${reel.title}`}
-      onClick={() => onChoose(index)}
+      // only the keyboard comes through here: mouse and finger are read by the ring (see use-card-pointer.ts)
+      onClick={(e) => { if (e.detail === 0) onChoose(index); }}
       className="ve-card group absolute inset-0 cursor-pointer overflow-hidden rounded-2xl bg-[var(--ve-film)]"
       style={{ transform: `rotateY(${index * geometry.step}deg) translateZ(${geometry.radius}px)`, pointerEvents }}
     >
