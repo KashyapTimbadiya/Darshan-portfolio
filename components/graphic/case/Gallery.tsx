@@ -27,9 +27,9 @@ export function Gallery({ slots, onOpen }: { slots: readonly Slot[]; onOpen: Ope
   const rest = slots.filter((s) => s.image.width / s.image.height <= WIDE);
   return (
     <div className="gd-wide mt-10">
-      {wide.map((slot) => <Tile key={slot.image.src} slot={slot} onOpen={onOpen} delay={0} sizes="90vw" />)}
+      {wide.map((slot) => <Tile key={slot.image.src} slot={slot} onOpen={onOpen} delay={0} sizes="(max-width: 767px) 1px, 90vw" />)}
       <div className="columns-1 gap-5 sm:columns-2 sm:gap-6 xl:columns-3">
-        {rest.map((slot, i) => <Tile key={slot.image.src} slot={slot} onOpen={onOpen} delay={(i % 3) * 0.1} sizes="(min-width: 1280px) 31vw, (min-width: 640px) 46vw, 92vw" />)}
+        {rest.map((slot, i) => <Tile key={slot.image.src} slot={slot} onOpen={onOpen} delay={(i % 3) * 0.1} sizes="(max-width: 767px) 1px, (min-width: 1280px) 31vw, (min-width: 640px) 46vw, 92vw" />)}
       </div>
     </div>
   );

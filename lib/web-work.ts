@@ -3,6 +3,9 @@
  *
  * TO CONFIRM: `role` is filled in only where it is known (ShaktiMind). Add your part in the others once you
  * are sure of it. A project without `url` gets no "Visit live site" link.
+ *
+ * RECORDINGS: save each as an ordinary H.264 MP4 with "fast start" (also called "web optimised"), not as a
+ * fragmented MP4. A fragmented one takes many seconds to begin on the live site and seems not to play.
  */
 export interface WebProject {
   readonly slug: string;

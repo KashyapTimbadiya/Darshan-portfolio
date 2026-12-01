@@ -50,7 +50,7 @@ export function DesignDeck({ slots, onOpen }: { slots: readonly Slot[]; onOpen: 
         {/* the top design's own colours, spilling softly behind the pile */}
         <AnimatePresence initial={false}>
           <motion.div key={top.image.src} aria-hidden className="pointer-events-none absolute inset-x-[12%] inset-y-[12%] -z-10 blur-[46px] saturate-150" initial={{ opacity: 0 }} animate={{ opacity: 0.5 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}>
-            <Artwork image={top.image} sizes="(min-width: 768px) 1px, 30vw" />
+            <Artwork image={top.image} sizes="(min-width: 768px) 1px, 80vw" />
           </motion.div>
         </AnimatePresence>
         <AnimatePresence initial={false} custom={way}>

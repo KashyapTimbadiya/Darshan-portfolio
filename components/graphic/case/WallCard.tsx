@@ -29,7 +29,7 @@ export function WallCard({ i, count, position, slot, reachable, onOpen }: WallCa
 
   return (
     <motion.div className="absolute left-1/2 top-0 h-full" style={{ aspectRatio: "4 / 5", transform, visibility }}>
-      <Piece slot={slot} onOpen={onOpen} className="gd-reflect h-full" hidden={!reachable} sizes="(min-width: 1024px) 720px, 90vw" />
+      <Piece first slot={slot} onOpen={onOpen} className="gd-reflect h-full" hidden={!reachable} sizes="(min-width: 1024px) 720px, 90vw" />
     </motion.div>
   );
 }

@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   // This is the ngrok tunnel used to preview the site. If ngrok gives you a different address, change it
   // (host name only, without https://). The live site does not use this setting.
   allowedDevOrigins: ["unfaltering-duncan-pedipalpate.ngrok-free.dev"],
+  // Keep the resized copies of the pictures for 31 days instead of 4 hours, so visitors rarely wait for one to be
+  // made again. To change a picture on the live site, give the new file a new name.
+  images: { minimumCacheTTL: 2678400 },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: { rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } } },
