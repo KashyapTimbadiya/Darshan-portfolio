@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { setIntroPhase, useIntroPhase } from "@/lib/intro-store";
 import { INTRO_FAILED } from "@/lib/intro-failsafe";
+import { introIsSkipped } from "@/lib/intro-resume";
 import { FILM_SRC } from "@/lib/intro-video";
 import { FullScreenButton } from "@/components/film/FullScreenButton";
 import { getLenis } from "@/lib/lenis-instance";
@@ -14,7 +15,7 @@ const LANDING = "/home";
 const ROUTE_LIMIT_MS = 2500; // reveal anyway if Home is somehow still not there
 
 /**
- * The film that opens the website on every full load. It is part of the very first HTML, so nothing of the
+ * The film that opens the website on every new visit (not on a refresh, see intro-resume.ts). It is part of the very first HTML, so nothing of the
  * site shows before it. It has no player controls; when it ends (or is skipped) the site is uncovered,
  * always on the Home page.
  */
@@ -36,13 +37,13 @@ export function IntroOverlay() {
   // already given up on the intro, the intro stays gone.
   useEffect(() => {
     window.__introAlive = true;
-    if (document.documentElement.hasAttribute(INTRO_FAILED)) setIntroPhase("done");
+    if (introIsSkipped() || document.documentElement.hasAttribute(INTRO_FAILED)) setIntroPhase("done");
   }, []);
 
-  // Every load lands on Home. The move happens now, behind the film.
+  // A new visit lands on Home. The move happens now, behind the film.
   const moved = useRef(false);
   useEffect(() => {
-    if (moved.current || phase !== "playing") return;
+    if (moved.current || phase !== "playing" || introIsSkipped()) return;
     moved.current = true;
     window.history.scrollRestoration = "manual";
     if (window.location.pathname !== LANDING) router.replace(LANDING, { scroll: false });

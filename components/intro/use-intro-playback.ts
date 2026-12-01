@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from "react";
+import { introIsSkipped } from "@/lib/intro-resume";
 
 const START_LIMIT_MS = 7000; // if the film has not begun by then, open the site without it
 const STALL_LIMIT_MS = 8000; // the same if it freezes part way (a lost connection)
@@ -18,7 +19,7 @@ const setMuted = (element: HTMLVideoElement, muted: boolean): void => { element.
 export function useIntroPlayback(video: RefObject<HTMLVideoElement | null>, active: boolean, onGiveUp: () => void): void {
   useEffect(() => {
     const element = video.current;
-    if (!element || !active) return;
+    if (!element || !active || introIsSkipped()) return;
     let lastTime = element.currentTime;
     let waited = 0;
     // a hidden tab holds video back, so time only counts while the page can be seen
