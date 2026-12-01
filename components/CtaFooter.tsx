@@ -1,6 +1,7 @@
 import { HoverLetters } from "./fx/HoverLetters";
 import Link from "next/link";
 import { SITE } from "@/lib/data";
+import { EmailLink } from "./EmailLink";
 import { BackToTop } from "./footer/BackToTop";
 import { FooterLink } from "./footer/FooterLink";
 import { GridField } from "./fx/GridField";
@@ -39,6 +40,9 @@ export function CtaFooter() {
             Hire me
             <span aria-hidden className="grid h-[38px] w-[38px] place-items-center rounded-full bg-[#0d0a1a] text-[#ebeaf2] transition-transform duration-300 group-hover:translate-x-0.5">→</span>
           </HireButton>
+          <EmailLink className="inline-flex h-[54px] items-center gap-2.5 rounded-full border border-white/20 px-6 text-[15px] font-semibold transition-[transform,border-color] duration-300 hover:-translate-y-0.5 hover:border-white/55 active:translate-y-0">
+            <span aria-hidden>✉</span> Email me
+          </EmailLink>
           <Link href="/work" className="inline-flex h-[54px] items-center rounded-full border border-white/20 px-6 text-[15px] font-semibold transition-[transform,border-color] duration-300 hover:-translate-y-0.5 hover:border-white/55 active:translate-y-0">
             See my work
           </Link>
