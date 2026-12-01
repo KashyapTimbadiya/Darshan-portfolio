@@ -5,6 +5,10 @@
 .gd-wide { width: 100%; padding-inline: 20px; }
 @media (min-width: 768px) { .gd-wide { padding-inline: clamp(58px, 5.5vw, 80px); } }
 
+/* a row that scrolls sideways without showing a bar (a plain class, so it wins over the site-wide thin bar) */
+.gd-no-scrollbar { scrollbar-width: none; }
+.gd-no-scrollbar::-webkit-scrollbar { display: none; }
+
 /* small spaced-out labels in the film's monospaced lettering */
 .gd-mono { font-family: var(--font-mono); letter-spacing: .09em; text-transform: uppercase; }
 

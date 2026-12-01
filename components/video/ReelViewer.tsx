@@ -19,12 +19,12 @@ interface ReelViewerProps {
   readonly onClose: (index: number) => void;
 }
 
-/** One reel at a time, filling the screen. It starts silent; sound is turned on by the visitor. */
+/** One reel at a time, filling the screen. It starts with sound, or silent if the browser refuses. */
 export function ReelViewer({ reels, start, onClose }: ReelViewerProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const swipeFrom = useRef<number | null>(null);
   const [[index, direction], setPlace] = useState<[number, number]>([start, 1]);
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(false);
   const [playing, setPlaying] = useState(true);
   const count = reels.length;
   const reel = reels[index];

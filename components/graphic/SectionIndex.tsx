@@ -1,7 +1,7 @@
 "use client";
 
 import { suppressScrollSounds } from "@/lib/sound/engine";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { WorkSection } from "@/lib/graphic-work";
 import { getLenis } from "@/lib/lenis-instance";
 
@@ -10,6 +10,17 @@ const NAV_CLEARANCE = 136; // px: the top bar plus this index
 /** The bar of sections that stays under the menu. The one being read is lit. */
 export function SectionIndex({ sections }: { sections: readonly WorkSection[] }) {
   const [active, setActive] = useState<string | null>(null);
+  const row = useRef<HTMLUListElement>(null);
+
+  // where the bar is too narrow for every section, it slides to keep the one being read in the middle
+  useEffect(() => {
+    const list = row.current;
+    const chip = list?.querySelector("[aria-current]");
+    if (!list || !chip) return;
+    const box = chip.getBoundingClientRect();
+    const by = box.left + box.width / 2 - (list.getBoundingClientRect().left + list.clientWidth / 2);
+    list.scrollBy({ left: by, behavior: "smooth" }); // only the bar moves: scrollIntoView could move the page too
+  }, [active]);
 
   useEffect(() => {
     // a section counts as being read while it crosses a thin band a little above the middle of the screen
@@ -36,7 +47,7 @@ export function SectionIndex({ sections }: { sections: readonly WorkSection[] })
 
   return (
     <nav aria-label="Sections" className="sticky top-[72px] z-30 border-y border-[var(--line)] bg-[var(--nav)] backdrop-blur-[14px] lg:top-[82px]">
-      <ul className="gd-wide flex gap-2 overflow-x-auto py-2.5 lg:justify-between">
+      <ul ref={row} className="gd-wide gd-no-scrollbar flex gap-2 overflow-x-auto py-2.5 lg:justify-between">
         {sections.map((s, i) => (
           <li key={s.id} className="shrink-0">
             <button type="button" onClick={() => go(s.id)} aria-current={active === s.id ? "true" : undefined} className="gd-chip">

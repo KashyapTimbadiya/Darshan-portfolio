@@ -102,13 +102,13 @@ export function IntroOverlay() {
   const toggleSound = () => {
     const element = video.current;
     if (!element) return;
-    element.muted = sound;
-    setSound(!sound);
+    element.muted = !element.muted;
   };
 
   return (
     <div ref={overlay} id="intro" role="dialog" aria-modal="true" aria-label="Intro film">
-      <div ref={film} className="intro-film">
+      {/* the empty onClick makes iPhones report taps on the film, which is how its sound gets turned on */}
+      <div ref={film} className="intro-film" onClick={() => {}}>
         <video
           ref={video}
           className="film-video"
@@ -119,6 +119,7 @@ export function IntroOverlay() {
           preload="auto"
           disablePictureInPicture
           onTimeUpdate={() => setStarted(true)}
+          onVolumeChange={(e) => setSound(!e.currentTarget.muted)}
           onEnded={finish}
           onError={finish}
         />
