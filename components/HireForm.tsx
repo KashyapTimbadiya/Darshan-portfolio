@@ -79,7 +79,7 @@ export function HireForm() {
       {!s.sent && (
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-5">
           <p className="text-sm text-[var(--muted)]">Prefer to write yourself?</p>
-          <EmailLink className="btn"><span aria-hidden>✉</span> Email me</EmailLink>
+          <EmailLink className="btn">Email me</EmailLink>
         </div>
       )}
     </div>
