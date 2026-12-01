@@ -25,6 +25,8 @@ const REAL_REELS: readonly Reel[] = [
   { src: "/work/video/lamensa-reel.mp4", poster: "/work/video/lamensa-reel.jpg", title: "La Mensa", client: "La Mensa", kind: "Instagram reel" },
   { src: "/work/video/chhath-puja.mp4", poster: "/work/video/chhath-puja.jpg", title: "Chhath Puja", client: "Cultural event", kind: "Event reel" },
   { src: "/work/video/la-mensa-diwali.mp4", poster: "/work/video/la-mensa-diwali.jpg", title: "Sham-e-Dostana", client: "La Mensa", kind: "Event reel" },
+  { src: "/work/video/chetan-sakariya.mp4", poster: "/work/video/chetan-sakariya.jpg", title: "Chetan Sakariya", client: "ShaktiMind", kind: "Sports" },
+  { src: "/work/video/viarra-plates.mp4", poster: "/work/video/viarra-plates.jpg", title: "Viarra Dinnerware", client: "Viarra", kind: "Promo" },
 ];
 
 // samples fill the places that have no reel yet
