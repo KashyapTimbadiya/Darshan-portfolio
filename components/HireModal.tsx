@@ -1,5 +1,6 @@
 "use client";
 
+import { playSound } from "@/lib/sound/engine";
 import { AnimatePresence, motion } from "motion/react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { HireForm } from "./HireForm";
@@ -26,6 +27,12 @@ export function HireModalProvider({ children }: { children: React.ReactNode }) {
   const pressedOnBackdrop = useRef(false); // where the current click began: only a press AND release on the backdrop closes
   const open = useCallback(() => setIsOpen(true), []);
   const api = useMemo(() => ({ open }), [open]);
+
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (isOpen !== wasOpen.current) playSound(isOpen ? "open" : "close");
+    wasOpen.current = isOpen;
+  }, [isOpen]);
 
   useEffect(() => {
     const d = dialog.current;
@@ -57,13 +64,13 @@ export function HireModalProvider({ children }: { children: React.ReactNode }) {
           {isOpen && (
             <motion.div
               key="panel"
-              className="relative mx-auto mt-[4dvh] max-h-[calc(100dvh-2rem-4dvh)] w-full max-w-xl overflow-y-auto rounded-3xl border border-white/10 bg-[#1a1818] p-6 text-[#efece8] shadow-[0_40px_100px_rgba(0,0,0,.5)] [--bg:#1a1818] [--fg:#efece8] [--line:rgba(255,255,255,.18)] [--muted:#9a948f] [color-scheme:dark] sm:p-10"
+              className="relative mx-auto mt-[4dvh] max-h-[calc(100dvh-2rem-4dvh)] w-full max-w-xl overflow-y-auto rounded-3xl border border-white/10 bg-[#130f24] p-6 text-[#ebeaf2] shadow-[0_40px_100px_rgba(0,0,0,.5)] [--bg:#130f24] [--fg:#ebeaf2] [--line:rgba(255,255,255,.18)] [--muted:#9a948f] [color-scheme:dark] sm:p-10"
               initial={{ opacity: 0, y: 28, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 14, scale: 0.98 }}
               transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }}
             >
-              <button type="button" onClick={() => setIsOpen(false)} aria-label="Close" className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full border border-white/15 text-lg leading-none text-[#b8b2ad] transition hover:border-white/40 hover:text-white">
+              <button type="button" data-sound="own" onClick={() => setIsOpen(false)} aria-label="Close" className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full border border-white/15 text-lg leading-none text-[#b8b2ad] transition hover:border-white/40 hover:text-white">
                 ×
               </button>
               <p className="mono mb-2 text-[11px] text-[#9a948f]">New project</p>

@@ -1,5 +1,6 @@
 "use client";
 
+import { HoverLetters } from "@/components/fx/HoverLetters";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
@@ -37,7 +38,7 @@ export function FullStack() {
   return (
     <section ref={section} aria-labelledby="wd-stack-title" className={`wd-wide overflow-x-clip py-20 ${seen ? "" : "wd-still"}`}>
       <motion.div className="mx-auto max-w-[1240px] text-center" initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }}>
-        <h2 id="wd-stack-title" className="text-[clamp(2.2rem,5vw,4.4rem)] font-bold tracking-[-0.03em]">Front end to database</h2>
+        <h2 id="wd-stack-title" className="text-[clamp(2.2rem,5vw,4.4rem)] font-bold tracking-[-0.03em]"><HoverLetters text="Front end to database" /></h2>
         <p className="mx-auto mt-2 max-w-md text-[var(--muted)]">Pick a layer, or send a request and watch it travel down and back.</p>
       </motion.div>
       <div className="mx-auto mt-8 grid max-w-[1240px] items-center gap-8 lg:grid-cols-[1.15fr_1fr]">

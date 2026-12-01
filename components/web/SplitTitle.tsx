@@ -1,5 +1,6 @@
 "use client";
 
+import { playSound } from "@/lib/sound/engine";
 import { useState } from "react";
 
 const WORDS = ["Web", "Development"] as const;
@@ -26,7 +27,7 @@ export function SplitTitle() {
             const i = offsets[w] + n;
             const lift = hot === null ? 0 : Math.exp(-((i - hot) ** 2) / 3);
             return (
-              <span key={i} className="wd-letter inline-block origin-bottom" style={{ animationDelay: `${(FIRST_DELAY_S + i * STAGGER_S).toFixed(3)}s` }} onPointerEnter={() => setHot(i)}>
+              <span key={i} className="wd-letter inline-block origin-bottom" style={{ animationDelay: `${(FIRST_DELAY_S + i * STAGGER_S).toFixed(3)}s` }} onPointerEnter={(e) => { setHot(i); if (e.pointerType === "mouse") playSound("letter", { pitch: i % 6 }); }}>
                 <span className="inline-block transition-[translate,color] duration-300 [transition-timing-function:cubic-bezier(.3,1.7,.5,1)]" style={{ translate: `0 ${(-lift * LIFT_EM).toFixed(3)}em`, color: lift > 0.6 ? "var(--wd-accent)" : "var(--fg)" }}>{letter}</span>
               </span>
             );

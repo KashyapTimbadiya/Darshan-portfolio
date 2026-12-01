@@ -8,7 +8,7 @@ import { useRowsDrive } from "./use-rows-drive";
 import { fillTo, type OpenSlot, type Slot } from "./types";
 
 const PER_ROW = 16; // enough tall cards to be wider than a large screen
-const CARD_HEIGHT = "clamp(250px, 40vh, 520px)"; // both rows fit on one screen
+const CARD_HEIGHT = "clamp(220px, 38vh, 480px)"; // both rows fit on one screen
 
 interface RowProps {
   readonly designs: readonly Slot[];
@@ -51,7 +51,7 @@ function Row({ designs, travelled, direction, onOpen }: RowProps) {
     >
       <motion.div ref={track} className="gd-marquee-track flex w-max" style={{ x }}>
         {[0, 1].map((copy) => run.map((slot, i) => (
-          <Piece key={`${copy}-${i}`} slot={slot} onOpen={onOpen} hidden={copy === 1 || i >= designs.length} className="mr-[15px] shrink-0" style={{ height: CARD_HEIGHT, aspectRatio: "9 / 16" }} sizes="300px" />
+          <Piece key={`${copy}-${i}`} slot={slot} onOpen={onOpen} hidden={copy === 1 || i >= designs.length} className="mr-[15px] shrink-0" style={{ height: CARD_HEIGHT, aspectRatio: `${slot.image.width} / ${slot.image.height}` }} sizes="(min-width: 1024px) 700px, 90vw" />
         )))}
       </motion.div>
     </div>
@@ -69,7 +69,7 @@ export function MarqueeRows({ slots, scrollY, still, onOpen }: { slots: readonly
   const travelled = useRowsDrive(scrollY, still || reduced || !inView);
   const half = Math.ceil(slots.length / 2);
   // with only a few designs both rows use them all, the second starting part way along
-  const rows = slots.length >= 8 ? [slots.slice(0, half), slots.slice(half)] : [slots, [...slots.slice(half), ...slots.slice(0, half)]];
+  const rows = [slots.slice(0, half), slots.slice(half)];
 
   return (
     <div ref={area} className="mt-12 flex flex-col pb-10" style={{ gap: "clamp(28px, 6vh, 64px)", maskImage: "linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent)" }}>

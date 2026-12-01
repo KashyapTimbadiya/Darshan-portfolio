@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { useIntroRevealed } from "@/lib/intro-store";
 import { startPortraitDots } from "@/lib/portrait-dots";
 import { PortraitReveal } from "./PortraitReveal";
 
@@ -27,11 +28,14 @@ export function PortraitDots({ src, alt }: PortraitDotsProps) {
   const [failed, setFailed] = useState(false); // if the animation can't run, just show the photo
   const mounted = useSyncExternalStore(subscribeNever, () => true, () => false); // portal only after hydration
 
+  const revealed = useIntroRevealed(); // the dots fly in as the intro film uncovers the page
+
   useEffect(() => {
+    if (!revealed) return;
     const host = wrap.current, canvas = layer.current;
     if (!host || !canvas) return;
     return startPortraitDots({ host, canvas, src, onSolid: setSolid, onFailed: () => setFailed(true) });
-  }, [src, mounted]);
+  }, [src, mounted, revealed]);
 
   return (
     <>

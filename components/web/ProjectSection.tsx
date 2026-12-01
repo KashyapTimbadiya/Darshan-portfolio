@@ -1,5 +1,6 @@
 "use client";
 
+import { HoverLetters } from "@/components/fx/HoverLetters";
 import { motion } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { getLenis } from "@/lib/lenis-instance";
@@ -54,7 +55,7 @@ export function ProjectSection({ projects, anchor }: { projects: readonly WebPro
   return (
     <section ref={anchor} aria-labelledby="wd-work-title">
       <motion.div className="wd-wide pt-6 text-center" initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }}>
-        <h2 id="wd-work-title" className="text-[clamp(2.2rem,5vw,4.4rem)] font-bold tracking-[-0.03em]">Selected builds</h2>
+        <h2 id="wd-work-title" className="text-[clamp(2.2rem,5vw,4.4rem)] font-bold tracking-[-0.03em]"><HoverLetters text="Selected builds" /></h2>
         <p className="mx-auto mt-2 max-w-md text-[var(--muted)]">{geometry ? "Keep scrolling to switch sites. Click the screen to watch one full size." : "Open any screen to watch it full size."}</p>
       </motion.div>
       {width === 0 ? <div className="min-h-[100svh]" />

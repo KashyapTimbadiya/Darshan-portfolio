@@ -8,7 +8,7 @@ const HALF = TILE_H / 2;
 const FLIP_S = 0.32; // one flap
 const DIGITS = "0123456789";
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-const TILE_BG = "bg-[#211e1e] [:root[data-theme=dark]_&]:bg-[#2e2a2a]";
+const TILE_BG = "bg-[#17122e] [:root[data-theme=dark]_&]:bg-[#221a45]";
 
 interface Step {
   to: string; // the character this flap brings in

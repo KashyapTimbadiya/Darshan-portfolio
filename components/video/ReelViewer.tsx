@@ -1,7 +1,8 @@
 "use client";
 
+import { playSound } from "@/lib/sound/engine";
 import { AnimatePresence } from "motion/react";
-import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useModalDialog } from "@/components/graphic/use-modal-dialog";
 import { pad, type Reel } from "@/lib/video-work";
 import { ReelPoster } from "./ReelPoster";
@@ -30,7 +31,8 @@ export function ReelViewer({ reels, start, onClose }: ReelViewerProps) {
   const anyVideo = reels.some((r) => r.src);
   useModalDialog(dialog);
 
-  const step = (by: 1 | -1) => { setPlace(([i]) => [(i + by + count) % count, by]); setPlaying(true); };
+  useEffect(() => { playSound("open"); }, []);
+  const step = (by: 1 | -1) => { playSound("slide", { pitch: by > 0 ? 3 : 0 }); setPlace(([i]) => [(i + by + count) % count, by]); setPlaying(true); };
   const silence = useCallback(() => setMuted(true), []);
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
@@ -44,11 +46,11 @@ export function ReelViewer({ reels, start, onClose }: ReelViewerProps) {
   };
 
   return (
-    <dialog ref={dialog} className="ve ve-dialog" aria-label="Reel viewer" data-lenis-prevent onKeyDown={onKeyDown} onClose={() => { if (!dialog.current?.open) onClose(index); }}>
+    <dialog ref={dialog} className="ve ve-dialog" aria-label="Reel viewer" data-lenis-prevent onKeyDown={onKeyDown} onClose={() => { if (!dialog.current?.open) { playSound("close"); onClose(index); } }}>
       <div className="flex h-full flex-col items-center gap-4 overflow-hidden px-5 py-4">
         <div className="flex w-full items-center justify-between gap-4">
           <p className="ve-label text-[11px] text-white/60" aria-live="polite">Reel <span className="text-white">{pad(index + 1)}</span> / {pad(count)}<span className="sr-only">: {reel.title}</span></p>
-          <button type="button" onClick={() => dialog.current?.close()} className={CONTROL}>Close <span className="text-white/50">Esc</span></button>
+          <button type="button" data-sound="own" onClick={() => dialog.current?.close()} className={CONTROL}>Close <span className="text-white/50">Esc</span></button>
         </div>
         <div className="relative flex min-h-0 w-full flex-1 items-center justify-center [container-type:size] [perspective:1500px]">
           <Neighbour reels={reels} index={(index - 1 + count) % count} side={-1} onClick={() => step(-1)} />
@@ -64,11 +66,11 @@ export function ReelViewer({ reels, start, onClose }: ReelViewerProps) {
           <p className="text-sm text-white/60">{reel.client} · {reel.kind}{reel.src ? "" : " · sample, no video yet"}</p>
         </div>
         <div className="flex flex-wrap justify-center gap-2">
-          <button type="button" onClick={() => step(-1)} className={CONTROL} aria-label="Previous reel">← Prev</button>
+          <button type="button" data-sound="none" onClick={() => step(-1)} className={CONTROL} aria-label="Previous reel">← Prev</button>
           {/* kept in place for a sample, only switched off: a button that vanishes drops the keyboard's place */}
           {anyVideo && <button type="button" aria-disabled={!reel.src} onClick={() => { if (reel.src) setPlaying((p) => !p); }} className={CONTROL}>{playing ? "Pause" : "Play"}</button>}
           {anyVideo && <button type="button" aria-disabled={!reel.src} onClick={() => { if (reel.src) setMuted((m) => !m); }} className={CONTROL}>{muted ? "Sound on" : "Sound off"}</button>}
-          <button type="button" onClick={() => step(1)} className={CONTROL} aria-label="Next reel">Next →</button>
+          <button type="button" data-sound="none" onClick={() => step(1)} className={CONTROL} aria-label="Next reel">Next →</button>
         </div>
       </div>
     </dialog>

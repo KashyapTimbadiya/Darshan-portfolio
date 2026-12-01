@@ -12,6 +12,7 @@ export function MenuButton({ isOpen, onClick, ref }: MenuButtonProps) {
     <button
       ref={ref}
       type="button"
+      data-sound="none"
       onClick={onClick}
       aria-expanded={isOpen}
       aria-controls="mobile-menu"

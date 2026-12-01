@@ -1,5 +1,6 @@
 "use client";
 
+import { suppressScrollSounds } from "@/lib/sound/engine";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { holdAutoScroll } from "@/lib/auto-scroll";
@@ -19,7 +20,7 @@ import type { DoorRect } from "./zoom-math";
 type Route = { readonly from: string; readonly to: string; readonly arrived: boolean }; // arrived is latched once the destination is underneath
 type Trip = Route & (
   | { readonly kind: "approach"; readonly door: Door } // scrolling to the doors after a menu link on the home page
-  | { readonly kind: "enter"; readonly door: Door; readonly rect: DoorRect; readonly fromClosed: boolean } // walking in
+  | { readonly kind: "enter"; readonly door: Door; readonly rect: DoorRect } // walking in
   | { readonly kind: "leave" } // backing out of a work page
 );
 type EnterDoor = (door: Door, element: HTMLElement) => void;
@@ -55,7 +56,7 @@ export function DoorTransitionProvider({ children }: { children: React.ReactNode
     pushed.current = false;
     element.blur();
     router.prefetch(door.href);
-    setTrip({ kind: "enter", door, rect: { left, top, width, height }, fromClosed: false, from: path, to: door.href, arrived: false });
+    setTrip({ kind: "enter", door, rect: { left, top, width, height }, from: path, to: door.href, arrived: false });
   }, [path, reduced, router, trip]);
 
   useHomeLinks(path, trip === null, reduced, (to) => {
@@ -71,7 +72,7 @@ export function DoorTransitionProvider({ children }: { children: React.ReactNode
     const element = onScreen(`#work button[aria-label="Open ${trip.door.title}"]`);
     if (!element) { router.push(trip.to); setTrip(null); return; }
     const { left, top, width, height } = element.getBoundingClientRect();
-    setTrip({ ...trip, kind: "enter", rect: { left, top, width, height }, fromClosed: true });
+    setTrip({ ...trip, kind: "enter", rect: { left, top, width, height } });
   };
 
   useLeaveIntercept(path, !reduced && trip === null, (to) => {
@@ -94,6 +95,7 @@ export function DoorTransitionProvider({ children }: { children: React.ReactNode
     setTrip(null);
     if (!destination) return;
     focusLanding(destination);
+    suppressScrollSounds(2500); // the glide to the destination is the site scrolling, not the visitor
     // a moment later, once the page's scrolling has been released, scroll from the doors to the destination
     if (arrivesByDoors(destination)) window.setTimeout(() => glideTo(destination), GLIDE_DELAY_MS);
   }, [destination]);
@@ -113,7 +115,7 @@ export function DoorTransitionProvider({ children }: { children: React.ReactNode
     <DoorTransitionContext.Provider value={enter}>
       {children}
       {trip?.kind === "approach" && <DoorApproach onThere={openChosenDoor} />}
-      {trip?.kind === "enter" && <DoorZoom door={trip.door} rect={trip.rect} fromClosed={trip.fromClosed} arrived={trip.arrived} onInside={navigate} onDone={finish} />}
+      {trip?.kind === "enter" && <DoorZoom door={trip.door} rect={trip.rect} arrived={trip.arrived} onInside={navigate} onDone={finish} />}
       {trip?.kind === "leave" && DOORS[doorIndexOf(trip.from)] && (
         <DoorJourney fromDoor={doorIndexOf(trip.from)} toDoor={toDoor >= 0 ? toDoor : null} arrived={trip.arrived} onNavigate={navigate} onDone={finish} />
       )}

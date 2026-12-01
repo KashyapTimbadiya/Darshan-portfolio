@@ -1,3 +1,4 @@
+import { playSound } from "@/lib/sound/engine";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getLenis } from "@/lib/lenis-instance";
@@ -49,7 +50,10 @@ export function useMobileMenu(): MobileMenu {
     buttonRef.current?.focus();
     close();
   }, [close]);
-  const toggle = useCallback(() => setOpenOn((v) => (v === pathname ? null : pathname)), [pathname]);
+  const toggle = useCallback(() => {
+    playSound(isOpen ? "close" : "open");
+    setOpenOn((v) => (v === pathname ? null : pathname));
+  }, [isOpen, pathname]);
 
   useEffect(() => {
     if (!isOpen) return;

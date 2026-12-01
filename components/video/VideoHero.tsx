@@ -1,5 +1,6 @@
 "use client";
 
+import { HoverLetters } from "../fx/HoverLetters";
 import { motion, type Variants } from "motion/react";
 import { DOORS, type ServicePageData } from "@/lib/data";
 import type { Reel } from "@/lib/video-work";
@@ -23,8 +24,8 @@ export function VideoHero({ data, reels }: { data: ServicePageData; reels: reado
             <span aria-hidden className="h-2 w-2 rounded-full bg-[#d9503f] motion-safe:animate-pulse" /> Promos, reels &amp; sports edits
           </motion.p>
           <motion.h1 variants={rise} className="mt-5 font-extrabold uppercase leading-[0.9] tracking-[-0.045em]" style={{ fontSize: "clamp(3.6rem, 9vw, 8.5rem)" }}>
-            <span className="block">Video</span>
-            <span className="block">Editing<span aria-hidden className="ml-[0.06em] inline-block align-baseline" style={{ width: "0.17em", height: "0.17em", background: "var(--ve-accent)" }} /></span>
+            <span className="block"><HoverLetters text="Video" /></span>
+            <span className="block"><HoverLetters text="Editing" from={5} /><span aria-hidden className="ml-[0.06em] inline-block align-baseline" style={{ width: "0.17em", height: "0.17em", background: "var(--ve-accent)" }} /></span>
           </motion.h1>
           <motion.p variants={rise} className="mt-6 max-w-xl text-lg leading-relaxed text-[var(--muted)]">{data.intro}</motion.p>
           <motion.ul variants={intro} aria-label="What is included" className="mt-8 flex max-w-2xl flex-wrap gap-2.5">

@@ -1,7 +1,8 @@
 /* the wall the doors stand in: it starts in --wall (also seen behind the hero's rounded corners) and shades toward the floor */
-.doors-wall { background: linear-gradient(180deg, var(--wall) 0%, #e1ddd8 28%, #d9d4cf 62%, #ccc7c1 100%); }
+.doors-wall { background: linear-gradient(180deg, var(--wall) 0%, #e4dff4 28%, #dad4ee 62%, #cdc5e6 100%); }
 .door-light { background: radial-gradient(50% 50% at 50% 50%, rgba(255,249,236,.85) 0%, rgba(255,249,236,.4) 42%, transparent 100%); }
 .door-skirting { background: linear-gradient(180deg, #f6f5f2 0 22%, #dcd9d4 22% 30%, #ebe9e5 30% 78%, #d6d2cd 100%); box-shadow: 0 -2px 5px rgba(0,0,0,.14); }
-:root[data-theme="dark"] .doors-wall { background: linear-gradient(180deg, var(--wall) 0%, #252021 30%, #1e1a1b 68%, #161314 100%); }
-:root[data-theme="dark"] .door-light { background: radial-gradient(50% 50% at 50% 50%, rgba(255,205,140,.13) 0%, rgba(255,205,140,.05) 45%, transparent 100%); }
-:root[data-theme="dark"] .door-trim, :root[data-theme="dark"] .door-skirting { filter: brightness(.42) sepia(.12); }
+:root[data-theme="dark"] .doors-wall { background: linear-gradient(180deg, var(--wall) 0%, #150f2b 30%, #100c21 68%, #0a0715 100%); }
+:root[data-theme="dark"] .door-light { background: radial-gradient(50% 50% at 50% 50%, rgba(169,149,255,.2) 0%, rgba(169,149,255,.07) 45%, transparent 100%); }
+:root[data-theme="dark"] .door-trim, :root[data-theme="dark"] .door-skirting { filter: brightness(.4) sepia(.25) hue-rotate(205deg); }
+.doors-wall::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 56px 56px, linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 56px 56px; mask-image: linear-gradient(#000, transparent 72%); }

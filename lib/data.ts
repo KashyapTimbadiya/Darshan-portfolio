@@ -2,7 +2,7 @@ export const SITE = {
   name: "Darshan",
   fullName: "Darshan Timbadiya", // used in the footer copyright line
   handle: "Darshan",
-  url: "https://example.com",
+  url: "https://darshan-portfolio-tt69.vercel.app",
   email: "darshantimbadiya685@gmail.com",
   phone: "+91 82000 27305",
   location: "Rajkot, Gujarat, India",
@@ -92,12 +92,12 @@ export interface StoryEntry {
 }
 
 export const STORY: readonly StoryEntry[] = [
-  { year: "2026", range: "Nov 2026 — Present", title: "Graphic Designer & Video Editor", org: "Connecta Branding · Full-time", points: ["Creating branding and graphic design work, along with social media content and ad creatives.", "Editing videos and working on content production, while also taking on freelance projects."], gradient: "#f2a681, #b3b6e8" },
-  { year: "2026", range: "Aug 2026 — Present", title: "Creative & digital projects", org: "ShaktiMind, Rajkot", points: ["Designed and developed the official ShaktiMind website, and handle its updates, maintenance and ongoing improvements.", "Create athlete achievement posters, sports promotions, social content, promo videos and Instagram reels with consistent branding."], gradient: "#f2a681, #b3b6e8" },
-  { year: "2026", range: "Jul 2026 — Sep 2026 · 3 months", title: "Graphic design collaborator", org: "Mind Gym · Karnavati School, Rajkot", points: ["Designed branding and promotional materials, social media creatives and marketing visuals for the Mind Gym initiative.", "Developed visual concepts aligned with the school's brand identity."], gradient: "#f2a681, #b3b6e8" },
-  { year: "2025", range: "Sep 2025 — Feb 2026 · 6 months", title: "Graphic design collaborator", org: "Mind Lab · Marwadi University, Rajkot", points: ["Designed branding materials, including logos, stickers and promotional assets.", "Created social media creatives and reel concepts for brand awareness, working with the team on visual identity and marketing content."], gradient: "#f2a681, #b3b6e8" },
-  { year: "2025", range: "Feb 2025 — Present", title: "Design & animation training", org: "Arena Animation, Rajkot", points: ["Completed professional training in Graphic Design.", "Now training in Video Editing and 2D & 3D Animation, while learning Premiere Pro, After Effects and Autodesk Maya."], gradient: "#d48ab8, #f2a681" },
-  { year: "2024", range: "Jul 2024 — Present", title: "Bachelor of Computer Applications", org: "Marwadi University, Rajkot", points: ["Pursuing the third year of BCA, alongside hands-on work in design, video and web development.", "Earned a CGPA of 8.33 in the first year and 8.59 in the second year."], gradient: "#ecd274, #e8d9d4" },
+  { year: "2026", range: "Nov 2026 — Present", title: "Graphic Designer & Video Editor", org: "Connecta Branding · Full-time", points: ["Creating branding and graphic design work, along with social media content and ad creatives.", "Editing videos and working on content production, while also taking on freelance projects."], gradient: "#a995ff, #7fb4ff" },
+  { year: "2026", range: "Aug 2026 — Present", title: "Creative & digital projects", org: "ShaktiMind, Rajkot", points: ["Designed and developed the official ShaktiMind website, and handle its updates, maintenance and ongoing improvements.", "Create athlete achievement posters, sports promotions, social content, promo videos and Instagram reels with consistent branding."], gradient: "#a995ff, #7fb4ff" },
+  { year: "2026", range: "Jul 2026 — Sep 2026 · 3 months", title: "Graphic design collaborator", org: "Mind Gym · Karnavati School, Rajkot", points: ["Designed branding and promotional materials, social media creatives and marketing visuals for the Mind Gym initiative.", "Developed visual concepts aligned with the school's brand identity."], gradient: "#a995ff, #7fb4ff" },
+  { year: "2025", range: "Sep 2025 — Feb 2026 · 6 months", title: "Graphic design collaborator", org: "Mind Lab · Marwadi University, Rajkot", points: ["Designed branding materials, including logos, stickers and promotional assets.", "Created social media creatives and reel concepts for brand awareness, working with the team on visual identity and marketing content."], gradient: "#a995ff, #7fb4ff" },
+  { year: "2025", range: "Feb 2025 — Present", title: "Design & animation training", org: "Arena Animation, Rajkot", points: ["Completed professional training in Graphic Design.", "Now training in Video Editing and 2D & 3D Animation, while learning Premiere Pro, After Effects and Autodesk Maya."], gradient: "#e58ad8, #a995ff" },
+  { year: "2024", range: "Jul 2024 — Present", title: "Bachelor of Computer Applications", org: "Marwadi University, Rajkot", points: ["Pursuing the third year of BCA, alongside hands-on work in design, video and web development.", "Earned a CGPA of 8.33 in the first year and 8.59 in the second year."], gradient: "#7fe3d0, #a995ff" },
 ] as const;
 
 export const ABILITIES = [

@@ -15,11 +15,12 @@ const SWAY = { type: "spring", stiffness: 38, damping: 2.4, mass: 1, velocity: 2
  * bounces, and swings like a pendulum until it hangs still. Returns the vertical offset of the cord.
  * With reduced motion it is simply there.
  */
-export function useDropIn(restLength: number, dx: MotionValue<number>, dy: MotionValue<number>): MotionValue<number> {
+export function useDropIn(restLength: number, dx: MotionValue<number>, dy: MotionValue<number>, ready: boolean): MotionValue<number> {
   const hidden = -(restLength + 90); // far enough up that the bulb and its glow are off screen
   const drop = useMotionValue(hidden); // also the server-rendered position, so there is no flash before it falls
 
   useEffect(() => {
+    if (!ready) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       drop.set(0);
       return;
@@ -39,7 +40,7 @@ export function useDropIn(restLength: number, dx: MotionValue<number>, dy: Motio
       fall.stop();
       landing.forEach((a) => a.stop());
     };
-  }, [drop, dx, dy]);
+  }, [drop, dx, dy, ready]);
 
   return drop;
 }

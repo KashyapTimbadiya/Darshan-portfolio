@@ -11,11 +11,11 @@ interface PieceProps {
   readonly onFocus?: () => void;
 }
 
-/** A design card. Choosing it shows the design large. */
+/** A design card, 4:5 unless `style` says otherwise. Choosing it shows the whole design large. */
 export function Piece({ slot, onOpen, className = "", style, hidden, sizes = "320px", onFocus }: PieceProps) {
   return (
-    <button type="button" onFocus={onFocus} onClick={() => onOpen(slot)} tabIndex={hidden ? -1 : 0} aria-hidden={hidden || undefined} aria-label={`View ${slot.image?.alt ?? `sample design ${slot.index + 1}`}`} className={`relative block cursor-pointer overflow-hidden rounded-2xl border border-[var(--line)] shadow-[0_24px_44px_rgba(0,0,0,.24)] ${className}`} style={{ aspectRatio: "4 / 5", ...style }}>
-      <Artwork image={slot.image} index={slot.index} label="brand design" sizes={sizes} />
+    <button type="button" data-sound="no-hover" onFocus={onFocus} onClick={() => onOpen(slot)} tabIndex={hidden ? -1 : 0} aria-hidden={hidden || undefined} aria-label={`View ${slot.image.alt}`} className={`relative block cursor-pointer overflow-hidden rounded-2xl border border-[var(--line)] shadow-[0_24px_44px_rgba(0,0,0,.24)] ${className}`} style={{ aspectRatio: "4 / 5", ...style }}>
+      <Artwork image={slot.image} sizes={sizes} />
     </button>
   );
 }

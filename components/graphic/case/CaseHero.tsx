@@ -1,5 +1,7 @@
 "use client";
 
+import { HoverLetters } from "../../fx/HoverLetters";
+import { playSound } from "@/lib/sound/engine";
 import { motion, useInView, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
@@ -7,7 +9,7 @@ import { HoldHint } from "./HoldHint";
 import { useHold } from "./use-hold";
 import { useWallDrive } from "./use-wall-drive";
 import { SIDE, WallCard, wallOffset } from "./WallCard";
-import { fillTo, slotCaption, type OpenSlot, type Slot } from "./types";
+import { fillTo, type OpenSlot, type Slot } from "./types";
 
 // Scrolling down, the words travel up faster than the page and the wall lags behind it, so the title
 // rides up across the designs. These are extra pixels moved per pixel scrolled.
@@ -46,6 +48,11 @@ export function CaseHero({ slots, title, label, still, scrollY, wallInput, onOpe
   const { holding, handlers } = useHold(!reduced && !still);
   const [zoom, setZoom] = useState({ scale: 1, y: 0 });
   useEffect(() => { onHold(holding); }, [holding, onHold]);
+  const wasHolding = useRef(false);
+  useEffect(() => {
+    if (holding !== wasHolding.current) playSound(holding ? "zoomIn" : "zoomOut");
+    wasHolding.current = holding;
+  }, [holding]);
   const position = useWallDrive({ scrollY: wallInput, cardSpacing, stopped: reduced || still || tabbing || !inView, held: holding });
   // worked out as the press starts, from the wall's resting place (its layout, not its current zoom), so the
   // zoom lands the same wherever you have scrolled to, even if you press again while it is still shrinking
@@ -104,13 +111,13 @@ export function CaseHero({ slots, title, label, still, scrollY, wallInput, onOpe
 
       <div className="gd-wide pointer-events-none absolute inset-x-0 bottom-[5%] transition-opacity duration-300" style={{ opacity: holding ? 0 : 1 }}>
         <motion.div style={{ y: labelY, opacity: labelFade }}>
-          <motion.p className="gd-mono inline-block rounded-sm bg-[var(--bg)]/85 px-2.5 py-1.5 text-[11px] text-[var(--gd-accent)]" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.7 }}>Fig. 01 — {label}</motion.p>
+          <motion.p className="gd-mono inline-block rounded-sm bg-[var(--bg)]/85 px-2.5 py-1.5 text-[11px] text-[var(--gd-accent)]" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.7 }}>Fig. 00 — {label}</motion.p>
         </motion.div>
         {/* the counter shares the title's line (their baselines meet) and travels with it; on phones it wraps under */}
         <motion.div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3" style={{ y: titleY, opacity: titleFade }}>
           {/* the soft halo in the page colour keeps the letters clear of whatever design is behind them */}
-          <motion.h1 className="gd-case-title mt-3 font-extrabold uppercase leading-[0.88] tracking-[-0.045em]" style={{ textShadow: "0 0 34px color-mix(in srgb, var(--bg) 70%, transparent)" }} initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}>{title}</motion.h1>
-          <p className="gd-mono ml-auto whitespace-nowrap rounded-sm bg-[var(--bg)]/85 px-2.5 py-1.5 text-[10px] tabular-nums text-[var(--muted)]">{wall[front]?.image ? slotCaption(wall[front]) : "Sample design"} · {(front % slots.length) + 1} of {slots.length}</p>
+          <motion.h1 className="gd-case-title mt-3 font-extrabold uppercase leading-[0.88] tracking-[-0.045em]" style={{ textShadow: "0 0 34px color-mix(in srgb, var(--bg) 70%, transparent)" }} initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}><HoverLetters text={title} /></motion.h1>
+          <p className="gd-mono ml-auto whitespace-nowrap rounded-sm bg-[var(--bg)]/85 px-2.5 py-1.5 text-[10px] tabular-nums text-[var(--muted)]">{wall[front]?.image.caption} · {(front % slots.length) + 1} of {slots.length}</p>
         </motion.div>
       </div>
       <HoldHint x={pointerX} y={pointerY} shown={(pointing || holding) && !reduced} holding={holding} />

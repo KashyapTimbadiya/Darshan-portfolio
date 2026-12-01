@@ -11,7 +11,7 @@ interface HireButtonProps {
 export function HireButton({ className, children }: HireButtonProps) {
   const { open } = useHireModal();
   return (
-    <button type="button" aria-haspopup="dialog" onClick={open} className={className}>
+    <button type="button" data-sound="own" aria-haspopup="dialog" onClick={open} className={className}>
       {children}
     </button>
   );

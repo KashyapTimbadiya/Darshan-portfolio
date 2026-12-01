@@ -1,5 +1,6 @@
 "use client";
 
+import { playSound } from "@/lib/sound/engine";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducer } from "react";
 import { SITE } from "@/lib/data";
@@ -28,6 +29,7 @@ export function HireForm() {
     if (!valid(s)) return;
     const body = encodeURIComponent(`Work: ${s.work}\nBudget: ${s.budget}\nStart: ${s.start}\nClient: ${s.client}\nName: ${s.name}\nEmail: ${s.email}\n\n${s.note}`);
     window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent("New project enquiry")}&body=${body}`;
+    playSound("send");
     d({ type: "sent" });
   };
 
@@ -41,7 +43,7 @@ export function HireForm() {
           ) : !last ? (
             <>
               <h3 className="mb-5 text-2xl font-bold">{STEPS[s.step].q}</h3>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3" data-sound="step">
                 {STEPS[s.step].options.map((o) => (
                   <button key={o} className="btn justify-center hover:bg-[var(--fg)] hover:text-[var(--bg)]" onClick={() => { d({ type: "set", key: STEPS[s.step].key, value: o }); d({ type: "go", step: s.step + 1 }); }}>{o}</button>
                 ))}
@@ -54,7 +56,7 @@ export function HireForm() {
               <input aria-label="Name" placeholder="Your name" value={s.name} onChange={(e) => d({ type: "set", key: "name", value: e.target.value })} className="w-full rounded-xl border border-[var(--line)] bg-transparent px-4 py-3" />
               <input aria-label="Email" type="email" placeholder="Email" value={s.email} onChange={(e) => d({ type: "set", key: "email", value: e.target.value })} className="w-full rounded-xl border border-[var(--line)] bg-transparent px-4 py-3" />
               <textarea aria-label="Note" placeholder="Anything else?" rows={3} value={s.note} onChange={(e) => d({ type: "set", key: "note", value: e.target.value })} className="w-full rounded-xl border border-[var(--line)] bg-transparent px-4 py-3" />
-              <div className="flex items-center gap-4"><button disabled={!valid(s)} className="btn btn-solid disabled:opacity-40">Send</button><button type="button" className="text-sm text-[var(--muted)]" onClick={() => d({ type: "go", step: s.step - 1 })}>← Back</button></div>
+              <div className="flex items-center gap-4"><button data-sound="own" disabled={!valid(s)} className="btn btn-solid disabled:opacity-40">Send</button><button type="button" className="text-sm text-[var(--muted)]" onClick={() => d({ type: "go", step: s.step - 1 })}>← Back</button></div>
             </form>
           )}
         </motion.div>

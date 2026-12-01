@@ -22,7 +22,7 @@ const PRESS = { duration: 0.22, ease: [0.4, 0, 0.2, 1] } as const;
 const RELEASE = { duration: 0.32, delay: 0.42, ease: [0.34, 1.45, 0.64, 1] } as const;
 
 /** Brass lever handle on its round rose, with the keyhole plate below. `pressed` while the door is unlatched. */
-export function Handle({ pressed }: { pressed: boolean }) {
+export function Handle({ pressed, fromRest }: { pressed: boolean; fromRest?: boolean }) {
   return (
     <span aria-hidden>
       <span className="absolute rounded-full" style={{ left: u(180), top: u(336), width: u(24), height: u(24), background: "radial-gradient(circle at 35% 30%,#f4e3a0,#b4933b 55%,#6d561d)", boxShadow: `${u(2)} ${u(4)} ${u(7)} rgba(0,0,0,.45)` }} />
@@ -31,7 +31,7 @@ export function Handle({ pressed }: { pressed: boolean }) {
         data-lever
         className="absolute rounded-full"
         style={{ left: u(134), top: u(342), width: u(61), height: u(12), originX: `${(58 / 61) * 100}%`, originY: "50%", background: "linear-gradient(#fbeeb4 0%,#d4b657 40%,#8c6f24 100%)", boxShadow: `0 ${u(6)} ${u(8)} rgba(0,0,0,.42)` }}
-        initial={false}
+        initial={fromRest ? { rotate: 0 } : false}
         animate={{ rotate: pressed ? PRESSED_ANGLE : 0 }}
         transition={pressed ? PRESS : RELEASE}
       />

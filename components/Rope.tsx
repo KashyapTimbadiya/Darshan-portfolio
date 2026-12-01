@@ -1,8 +1,10 @@
 "use client";
 
+import { playSound } from "@/lib/sound/engine";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
+import { useIntroRevealed } from "@/lib/intro-store";
 import { LitBulb } from "./rope/LitBulb";
 import { useDropIn } from "./rope/use-drop-in";
 import { useTheme } from "./ThemeProvider";
@@ -15,8 +17,8 @@ const HIDDEN_ON = ["/web-developer", "/graphic-designer", "/video-editor"]; // n
 
 // Neon palette (dark mode). Warm amber to match the page's warm dark background.
 const NEON = {
-  core: "#ffb347", // the glowing tube
-  glass: "#ff8a1f", // outer colour of the lit globe
+  core: "#c4b5ff", // the glowing tube
+  glass: "#8b6cff", // outer colour of the lit globe
 } as const;
 const CABLE_OFF = "#2b2727"; // unlit cable in light mode
 
@@ -35,7 +37,7 @@ export function Rope() {
   const dy = useMotionValue(0);
   const start = useRef<{ x: number; y: number } | null>(null);
   const moved = useRef(0);
-  const drop = useDropIn(LENGTH, dx, dy); // falls in from the top on page load
+  const drop = useDropIn(LENGTH, dx, dy, useIntroRevealed()); // falls in from the top on page load
 
   const bx = dx;
   const by = useTransform(dy, (v) => LENGTH + v);
@@ -94,17 +96,22 @@ export function Rope() {
     dy.set(y);
   };
 
+  const pull = () => {
+    playSound("switch", { pitch: lit ? 5 : 0 }); // brighter going to light than to dark
+    toggle();
+  };
+
   const onUp = () => {
     if (!start.current) return;
     start.current = null;
-    if (dy.get() > PULL_TO_TOGGLE || moved.current < CLICK_SLOP) toggle();
+    if (dy.get() > PULL_TO_TOGGLE || moved.current < CLICK_SLOP) pull();
     release();
   };
 
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      toggle();
+      pull();
       drop.jump(0);
       dy.set(22);
       release();
@@ -114,7 +121,7 @@ export function Rope() {
   if (hidden) return null; // after the hooks, so the cord keeps its place for when you return
 
   return (
-    <motion.div className="rope-anchor pointer-events-none fixed top-0 z-[60] h-0 w-0" style={{ y: drop }}>
+    <motion.div data-sound="none" className="rope-anchor pointer-events-none fixed top-0 z-[60] h-0 w-0" style={{ y: drop }}>
       <svg aria-hidden className="absolute overflow-visible" style={{ left: 0, top: 0 }} width="1" height="1">
         <defs>
           <linearGradient id="rope-lit" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={LENGTH}>
@@ -132,7 +139,7 @@ export function Rope() {
         {/* the cable itself: dark and unlit in light mode, glowing tube in dark mode */}
         <motion.path d={path} fill="none" stroke={lit ? "url(#rope-lit)" : CABLE_OFF} strokeWidth={lit ? 2.2 : 3} strokeLinecap="round" style={{ transition: "stroke .45s ease" }} />
         {/* thin highlight along the cable */}
-        <motion.path d={path} fill="none" stroke={lit ? "rgba(255,238,200,.35)" : "rgba(255,255,255,.35)"} strokeWidth={0.8} strokeLinecap="round" transform="translate(-0.6 0)" style={{ transition: "stroke .45s ease" }} />
+        <motion.path d={path} fill="none" stroke={lit ? "rgba(225,215,255,.35)" : "rgba(255,255,255,.35)"} strokeWidth={0.8} strokeLinecap="round" transform="translate(-0.6 0)" style={{ transition: "stroke .45s ease" }} />
       </svg>
       <motion.button
         type="button"

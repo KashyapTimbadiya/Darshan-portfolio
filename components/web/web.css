@@ -1,6 +1,6 @@
 /* The Web Development page only. Everything is scoped under .wd. */
-.wd { --wd-accent: #4a63e7; --wd-accent-2: #8b5cf6; --wd-panel: #fbfaf7; --wd-code: #15161c; --wd-metal-1: #d9d7d2; --wd-metal-2: #a9a6a0; --wd-metal-3: #6f6c67; }
-:root[data-theme="dark"] .wd { --wd-accent: #8fa2ff; --wd-accent-2: #b79bff; --wd-panel: #25222a; --wd-code: #101116; --wd-metal-1: #77747c; --wd-metal-2: #4a474f; --wd-metal-3: #2a282e; }
+.wd { --wd-accent: #6a4ee0; --wd-accent-2: #3f74e8; --wd-panel: #ffffff; --wd-code: #15161c; --wd-metal-1: #d9d7d2; --wd-metal-2: #a9a6a0; --wd-metal-3: #6f6c67; }
+:root[data-theme="dark"] .wd { --wd-accent: #a995ff; --wd-accent-2: #7fb4ff; --wd-panel: #17122e; --wd-code: #0d0a1a; --wd-metal-1: #77747c; --wd-metal-2: #4a474f; --wd-metal-3: #2a282e; }
 
 .wd-wide { width: 100%; padding-inline: 20px; }
 @media (min-width: 768px) { .wd-wide { padding-inline: clamp(58px, 5.5vw, 80px); } }
@@ -32,7 +32,7 @@
 .wd-rim { background: linear-gradient(180deg, var(--wd-metal-2), var(--wd-metal-3)); }
 .wd-glare { background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.22) 48%, transparent 62%); }
 
-.wd-dialog { border: 0; padding: 0; max-width: none; max-height: none; width: 100vw; height: 100dvh; background: #0e0f13; color: #f0eee9; }
+.wd-dialog { border: 0; padding: 0; max-width: none; max-height: none; width: 100vw; height: 100dvh; background: #0b0817; color: #ebeaf2; }
 .wd-dialog::backdrop { background: rgba(8,8,12,.82); }
 
 /* the exploded view of the three layers */

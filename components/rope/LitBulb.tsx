@@ -9,11 +9,11 @@ const SOURCE = { x: 13, y: 25 } as const;
  */
 const GLOWS = [
   // the faint wash the bulb throws on the wall around it
-  [520, "rgba(255,176,92,.15) 0%, rgba(255,164,76,.095) 18%, rgba(255,150,60,.05) 34%, rgba(255,140,50,.022) 50%, rgba(255,130,40,.007) 62%, transparent 71%"],
+  [520, "rgba(169,149,255,.15) 0%, rgba(156,134,255,.095) 18%, rgba(139,112,250,.05) 34%, rgba(124,96,240,.022) 50%, rgba(110,84,228,.007) 62%, transparent 71%"],
   // the warm halo close to it
-  [190, "rgba(255,190,105,.42) 0%, rgba(255,170,80,.24) 22%, rgba(255,150,60,.11) 40%, rgba(255,140,50,.035) 56%, transparent 71%"],
+  [190, "rgba(181,162,255,.42) 0%, rgba(160,138,255,.24) 22%, rgba(139,112,250,.11) 40%, rgba(124,96,240,.035) 56%, transparent 71%"],
   // the bloom hugging the glass
-  [74, "rgba(255,238,196,.85) 0%, rgba(255,206,122,.55) 30%, rgba(255,172,76,.2) 52%, transparent 71%"],
+  [74, "rgba(234,228,255,.85) 0%, rgba(196,181,255,.55) 30%, rgba(160,138,255,.2) 52%, transparent 71%"],
 ] as const;
 
 const GLASS = "M9.4 10.5 C9.4 14.5 1.2 17.5 1.2 25.6 C1.2 32.6 6.5 38 13 38 C19.5 38 24.8 32.6 24.8 25.6 C24.8 17.5 16.6 14.5 16.6 10.5 Z";
@@ -37,38 +37,38 @@ export function LitBulb({ on }: { on: boolean }) {
         <defs>
           {/* white-hot around the filament, amber toward the rim, where the thin glass lets the dark through */}
           <radialGradient id="bulb-glass" gradientUnits="userSpaceOnUse" cx="13" cy="25" r="14.5">
-            <stop offset="0" stopColor="#fffdf2" />
-            <stop offset=".3" stopColor="#fff0bd" />
-            <stop offset=".62" stopColor="#ffc965" stopOpacity=".96" />
-            <stop offset=".86" stopColor="#ff9f34" stopOpacity=".84" />
-            <stop offset="1" stopColor="#e87d18" stopOpacity=".62" />
+            <stop offset="0" stopColor="#fdfcff" />
+            <stop offset=".3" stopColor="#e9e3ff" />
+            <stop offset=".62" stopColor="#c4b5ff" stopOpacity=".96" />
+            <stop offset=".86" stopColor="#9a7dff" stopOpacity=".84" />
+            <stop offset="1" stopColor="#6b4ee0" stopOpacity=".62" />
           </radialGradient>
           {/* brass screw cap: dim at the top, catching the light where it meets the glass */}
           <linearGradient id="bulb-cap" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#4a3a24" />
-            <stop offset=".6" stopColor="#8a6a36" />
-            <stop offset="1" stopColor="#f0bd62" />
+            <stop offset="0" stopColor="#2f2a45" />
+            <stop offset=".6" stopColor="#625996" />
+            <stop offset="1" stopColor="#c9bcff" />
           </linearGradient>
           <filter id="bulb-soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.1" /></filter>
           <filter id="bulb-hot" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.4" /></filter>
         </defs>
 
         {/* a blurred copy behind the glass softens its outline into the glow */}
-        <path d={GLASS} fill="#ffb24a" opacity=".75" filter="url(#bulb-hot)" />
+        <path d={GLASS} fill="#a995ff" opacity=".75" filter="url(#bulb-hot)" />
         <path d={GLASS} fill="url(#bulb-glass)" />
 
         <rect x="8.2" y="0" width="9.6" height="10.8" rx="1.6" fill="url(#bulb-cap)" />
-        {[2.6, 5.2, 7.8].map((y) => <path key={y} d={`M8.2 ${y} L17.8 ${y + 1}`} stroke="#2c2112" strokeWidth=".9" strokeLinecap="round" opacity=".75" />)}
+        {[2.6, 5.2, 7.8].map((y) => <path key={y} d={`M8.2 ${y} L17.8 ${y + 1}`} stroke="#1c1830" strokeWidth=".9" strokeLinecap="round" opacity=".75" />)}
 
         {/* lead-in wires, then the filament: a wide soft glow under a thin white-hot coil */}
-        <path d="M11.3 12 L11 19 L9.6 24.6 M14.7 12 L15 19 L16.4 24.6" fill="none" stroke="#c9771f" strokeWidth=".55" opacity=".75" />
-        <ellipse cx="13" cy="24.8" rx="5.6" ry="3.6" fill="#fffbe8" filter="url(#bulb-hot)" />
-        <path d={COIL} fill="none" stroke="#fff3c4" strokeWidth="2.2" strokeLinecap="round" filter="url(#bulb-soft)" />
+        <path d="M11.3 12 L11 19 L9.6 24.6 M14.7 12 L15 19 L16.4 24.6" fill="none" stroke="#7a5cf0" strokeWidth=".55" opacity=".75" />
+        <ellipse cx="13" cy="24.8" rx="5.6" ry="3.6" fill="#f8f6ff" filter="url(#bulb-hot)" />
+        <path d={COIL} fill="none" stroke="#e4dcff" strokeWidth="2.2" strokeLinecap="round" filter="url(#bulb-soft)" />
         <path d={COIL} fill="none" stroke="#ffffff" strokeWidth=".9" strokeLinecap="round" />
 
         {/* a faint reflection is what makes it read as glass */}
-        <path d="M4.6 22.5 C5.4 19.8 7.2 18.2 8.8 17" fill="none" stroke="#fffaf0" strokeWidth="1.1" strokeLinecap="round" opacity=".6" />
-        <ellipse cx="18.6" cy="32.4" rx="1.7" ry="1" fill="#fff6dc" opacity=".4" transform="rotate(-38 18.6 32.4)" />
+        <path d="M4.6 22.5 C5.4 19.8 7.2 18.2 8.8 17" fill="none" stroke="#f8f7ff" strokeWidth="1.1" strokeLinecap="round" opacity=".6" />
+        <ellipse cx="18.6" cy="32.4" rx="1.7" ry="1" fill="#ece8ff" opacity=".4" transform="rotate(-38 18.6 32.4)" />
       </svg>
     </motion.span>
   );

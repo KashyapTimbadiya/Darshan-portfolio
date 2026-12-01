@@ -1,19 +1,30 @@
-/* The Graphic Design page: a drafting sheet in the site's paper colours, light and dark. */
-.gd { --gd-accent: #a44d22; --gd-stage: #e7e3dc; --gd-paper: #fbfaf6; --gd-ink: #1a1818; }
-:root[data-theme="dark"] .gd { --gd-accent: #e0855a; --gd-stage: #242021; --gd-paper: #ece8e1; }
+/* The Graphic Design page: one long case study in the site's colours, light and dark. */
+.gd { --gd-accent: var(--accent); }
 
 /* edge to edge, with comfortable side space */
 .gd-wide { width: 100%; padding-inline: 20px; }
 @media (min-width: 768px) { .gd-wide { padding-inline: clamp(58px, 5.5vw, 80px); } }
 
-/* small spaced-out labels, in the site's own typeface (Onest) like everything else on the page */
-.gd-mono { font-family: var(--font-sans); letter-spacing: .09em; text-transform: uppercase; }
-.gd-stage {
-  background:
-    radial-gradient(70% 60% at 50% 0%, color-mix(in srgb, var(--gd-accent) 12%, transparent), transparent),
-    var(--gd-stage);
-  border: 1px solid var(--line);
-}
+/* small spaced-out labels in the film's monospaced lettering */
+.gd-mono { font-family: var(--font-mono); letter-spacing: .09em; text-transform: uppercase; }
+
+/* a faint drafting grid behind each section, fading out toward its edges */
+.gd-grid-bg::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 56px 56px, linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 56px 56px; mask-image: radial-gradient(75% 60% at 50% 18%, #000, transparent); }
+.gd-grid-bg { isolation: isolate; }
+
+/* a design in the gallery: pointing at it draws a selection box around it, with corner handles */
+.gd-tile { border-radius: 14px; box-shadow: 0 24px 44px -18px rgba(0,0,0,.45); outline: 1px solid transparent; outline-offset: 6px; transition: outline-color .25s, outline-offset .35s cubic-bezier(.2,.8,.2,1), translate .45s cubic-bezier(.2,.8,.2,1); }
+.gd-tile:hover, .gd-tile:focus-visible { outline-color: var(--gd-accent); outline-offset: 8px; translate: 0 -6px; }
+.gd-tile::after { content: ""; position: absolute; inset: -12px; pointer-events: none; opacity: 0; transition: opacity .25s;
+  --h: linear-gradient(var(--gd-accent), var(--gd-accent));
+  background: var(--h) 0 0 / 8px 8px, var(--h) 100% 0 / 8px 8px, var(--h) 0 100% / 8px 8px, var(--h) 100% 100% / 8px 8px; background-repeat: no-repeat; }
+.gd-tile:hover::after, .gd-tile:focus-visible::after { opacity: 1; }
+
+.gd-chip { display: inline-flex; cursor: pointer; align-items: center; gap: .5rem; white-space: nowrap; border-radius: 999px; border: 1px solid transparent; padding: .45rem .95rem; font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; transition: border-color .25s, background .25s; }
+.gd-chip:hover { border-color: var(--line); }
+.gd-chip[aria-current] { border-color: var(--gd-accent); background: color-mix(in srgb, var(--gd-accent) 18%, transparent); }
+.gd-chip sup { color: var(--gd-accent); }
+
 .gd-reflect { -webkit-box-reflect: below 10px linear-gradient(transparent 72%, rgba(0,0,0,.16)); }
 /* the rows loop endlessly. They are held only while someone tabs through one (so a mouse never stops it),
    and with reduced motion they stand still and can be swiped */
@@ -22,10 +33,12 @@
 .gd-marquee[data-tabbing] .gd-marquee-track { transform: none !important; }
 @media (prefers-reduced-motion: reduce) { .gd-marquee { overflow-x: auto; } .gd-marquee-track { transform: none !important; } }
 
-/* the case study's giant title. From 900px up it is sized to leave room beside it for the design counter,
-   so the two share one line (89vw is the width between the side margins; the title is about 7.9 letters-heights wide) */
-.gd-case-title { font-size: clamp(3rem, 10vw, 11rem); }
-@media (min-width: 900px) { .gd-case-title { font-size: min(11rem, calc((89vw - 262px) / 7.9)); } }
+/* the page's giant title. From 900px up it is sized to leave room beside it for the design counter,
+   so the two share one line (89vw is the width between the side margins; the title is about 8.6 letters-heights wide) */
+.gd-case-title { font-size: clamp(2.8rem, 10vw, 11rem); }
+@media (min-width: 900px) { .gd-case-title { font-size: min(11rem, calc((89vw - 262px) / 8.6)); } }
 
 .gd-dialog { border: 0; padding: 0; max-width: none; max-height: none; width: 100vw; height: 100dvh; background: var(--bg); color: var(--fg); }
-.gd-dialog::backdrop { background: rgba(10,8,8,.7); }
+.gd-dialog::backdrop { background: rgba(7,5,15,.85); }
+.gd-zoom-in { animation: gd-zoom .4s cubic-bezier(.2,.8,.2,1); }
+@keyframes gd-zoom { from { opacity: 0; scale: .96; } }

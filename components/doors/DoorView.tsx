@@ -8,26 +8,23 @@ interface DoorViewProps {
   readonly open: boolean;
   readonly hovered: boolean;
   readonly onEnter: (element: HTMLElement) => void;
-  /** Angle the leaf starts from when it is first drawn (used by the walk-through-the-door animation). */
-  readonly startAngle?: number;
+  /** First drawn shut, so the handle and door are seen to move (used by the walk-through-the-door animation). */
+  readonly fromShut?: boolean;
 }
 
 // The leaf hinges on its left edge. A positive angle sends the free edge away from you, INTO the room behind
 // (a negative one would swing it out toward the viewer). The short perspective makes that depth easy to read.
-export const HOVER_ANGLE = 16;
 const OPEN_ANGLE = 74;
-const HANDLE_LEAD_S = 0.18; // the handle goes down before the door starts to move
+export const HANDLE_LEAD_S = 0.34; // the handle goes down, in full view, before the door starts to move
 
 /** Stepped rings of the moulded door frame, outermost first: [inset, colour]. */
 const MOULDING = [[0, "#e3e1dd"], [4, "#efedea"], [9, "#dedcd7"], [13, "#f5f4f1"]] as const;
 
-/** One arched door in its moulded frame. On hover the leaf eases inward, showing the lit room behind; a click opens it. */
-export function DoorView({ door, open, hovered, onEnter, startAngle }: DoorViewProps) {
+/** One arched door in its moulded frame. Pointing at it only invites you in; a click turns the handle and opens it. */
+export function DoorView({ door, open, hovered, onEnter, fromShut }: DoorViewProps) {
   const leaf = `linear-gradient(112deg, color-mix(in srgb, ${door.color}, white 14%) 0%, ${door.color} 38%, color-mix(in srgb, ${door.color}, black 12%) 100%)`;
-  const unlatched = open || hovered;
-  const angle = open ? OPEN_ANGLE : hovered ? HOVER_ANGLE : 0;
-  // a door that is already ajar has its handle down, so it can move straight away; closing never waits
-  const lead = unlatched && !startAngle ? HANDLE_LEAD_S : 0;
+  const angle = open ? OPEN_ANGLE : 0;
+  const lead = open ? HANDLE_LEAD_S : 0; // closing never waits
   const ribs = `repeating-linear-gradient(90deg, rgba(255,255,255,.075) 0, rgba(255,255,255,.02) ${u(3)}, rgba(0,0,0,.17) ${u(6.5)}, rgba(255,255,255,.075) ${u(9)})`;
 
   return (
@@ -45,14 +42,14 @@ export function DoorView({ door, open, hovered, onEnter, startAngle }: DoorViewP
           <motion.div
             className="absolute inset-0"
             style={{ transformOrigin: "left center", borderRadius: ARCH, background: leaf, boxShadow: "inset 0 0 0 1px rgba(0,0,0,.25)" }}
-            initial={startAngle === undefined ? false : { rotateY: startAngle }}
+            initial={fromShut ? { rotateY: 0 } : false}
             animate={{ rotateY: angle }}
             transition={{ duration: open ? 0.6 : 0.55, delay: lead, ease: [0.3, 0, 0.2, 1] }}
           >
             {/* recessed ribbed panel */}
             <span aria-hidden className="absolute" style={{ left: u(21), right: u(21), top: u(21), bottom: u(23), borderRadius: ARCH, background: ribs, boxShadow: `inset ${u(3)} ${u(6)} ${u(10)} rgba(0,0,0,.38), inset -1px -1px 0 rgba(255,255,255,.14), 0 0 0 1px rgba(0,0,0,.16)` }} />
             <NamePlate text={door.plate} />
-            <Handle pressed={unlatched} />
+            <Handle pressed={open} fromRest={fromShut} />
           </motion.div>
         </div>
 

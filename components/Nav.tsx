@@ -1,10 +1,13 @@
 "use client";
 
+import { SoundButton } from "./sound/SoundButton";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
+import { useIntroRevealed } from "@/lib/intro-store";
 import { SITE } from "@/lib/data";
+import { FilmButton } from "./film/FilmButton";
 import { LiveClock } from "./LiveClock";
 import { DesktopLinks } from "./nav/DesktopLinks";
 import { MenuButton } from "./nav/MenuButton";
@@ -15,6 +18,7 @@ const SCROLLED_AT = 40; // px scrolled before the bar gets its frosted backgroun
 
 export function Nav() {
   const pathname = usePathname();
+  const revealed = useIntroRevealed();
   const [scrolled, setScrolled] = useState(false);
   const { isOpen, toggle, close, closeAndRefocus, buttonRef } = useMobileMenu();
 
@@ -36,7 +40,7 @@ export function Nav() {
     <motion.header
       layoutRoot // keeps the sliding underline from jumping vertically when the page scroll changes
       initial={{ y: -24, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
+      animate={revealed ? { y: 0, opacity: 1 } : { y: -24, opacity: 0 }}
       transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
       className="fixed inset-x-0 top-0 z-50"
     >
@@ -51,6 +55,8 @@ export function Nav() {
           {/* right margins keep clear of the pull-cord that hangs near the screen edge */}
           <div className="mr-9 flex items-center gap-3 lg:mr-[30px]">
             <LiveClock className="hidden sm:flex lg:hidden xl:flex" />
+            <SoundButton />
+            <FilmButton onBeforeOpen={isOpen ? closeAndRefocus : undefined} />
             <MenuButton ref={buttonRef} isOpen={isOpen} onClick={toggle} />
           </div>
         </div>

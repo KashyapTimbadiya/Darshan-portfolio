@@ -1,11 +1,15 @@
 import { motion } from "motion/react";
-import type { CaseStudy } from "@/lib/graphic-work";
+export interface CaseStudy {
+  readonly lead: string;
+  readonly facts: readonly (readonly [string, string])[]; // the info box: [name, value]
+  readonly stats: readonly (readonly [string, string])[]; // number tiles. Only put numbers you can stand behind.
+}
 
 const rise = { initial: { opacity: 0, y: 34 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true } /* show as soon as any of it is on screen, so no blank strip waits under the title */, transition: { duration: 0.8, ease: [0.2, 0.8, 0.2, 1] as const } };
 
 /** The opening statement beside its info box, then the number tiles. `designs` is how many real pieces there are. */
 export function CaseIntro({ study, designs }: { study: CaseStudy; designs: number }) {
-  const tiles: readonly (readonly [string, string])[] = [...study.stats, ["Designs shown", designs > 0 ? String(designs).padStart(2, "0") : "—"]];
+  const tiles: readonly (readonly [string, string])[] = [...study.stats, ["Designs shown", String(designs).padStart(2, "0")]];
   return (
     <section className="gd-wide pb-20 pt-6 sm:pb-24 sm:pt-8">
       <div className="grid items-start gap-12 lg:grid-cols-[1.35fr_1fr] lg:gap-20">
@@ -16,11 +20,10 @@ export function CaseIntro({ study, designs }: { study: CaseStudy; designs: numbe
               <div key={name} className="contents"><dt className="gd-mono pt-0.5 text-[10.5px] text-[var(--muted)]">{name}</dt><dd className="font-medium leading-snug">{value}</dd></div>
             ))}
           </dl>
-          {study.link && <a href={study.link.href} target="_blank" rel="noopener noreferrer" className="gd-mono mt-3 inline-block border border-[var(--fg)] px-4 py-3 text-[11px] font-bold hover:bg-[var(--fg)] hover:text-[var(--bg)]">{study.link.label} ↗</a>}
         </motion.div>
       </div>
 
-      <ul className="mt-20 grid grid-cols-2 border-t border-[var(--line)] lg:grid-cols-4">
+      <ul className="mt-20 grid grid-cols-2 border-t border-[var(--line)]">
         {tiles.map(([name, value], i) => (
           <motion.li key={name} {...rise} transition={{ ...rise.transition, delay: i * 0.08 }} className="group relative border border-transparent px-4 py-6 transition-colors hover:border-[var(--gd-accent)] hover:bg-[color-mix(in_srgb,var(--gd-accent)_9%,transparent)] sm:px-6">
             <p className="gd-mono flex justify-between gap-2 text-[10.5px] text-[var(--muted)] group-hover:text-[var(--gd-accent)]"><span>{name}</span><span aria-hidden className="opacity-60">{String(i + 1).padStart(2, "0")}</span></p>

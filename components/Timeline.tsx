@@ -1,5 +1,8 @@
 "use client";
 
+import { HoverLetters } from "@/components/fx/HoverLetters";
+import { useChangeCue } from "@/lib/sound/use-change-cue";
+import { playSound } from "@/lib/sound/engine";
 import { motion, useMotionValueEvent, useScroll, type MotionStyle } from "motion/react";
 import { useRef, useState } from "react";
 import { STORY } from "@/lib/data";
@@ -24,6 +27,9 @@ export function Timeline() {
   const { position, tail } = useStoryMotion(scrollYProgress, STORY.length);
   const cur = STORY[idx];
 
+  // a page turning, higher going forward in the list and lower going back
+  useChangeCue(idx, (next, before) => playSound("chapter", { pitch: next > before ? Math.min(5, next) : Math.max(0, next - 2) }));
+
   return (
     <section id="my-story" ref={ref} style={{ height: `${STORY.length * 80}vh` }} className="story-section relative">
       <div className="sticky top-0 h-screen overflow-hidden">
@@ -31,7 +37,7 @@ export function Timeline() {
         <div className="relative mx-auto grid h-full max-w-[1226px] items-center gap-8 px-5 pt-16 md:grid-cols-2">
           <div>
             <span className="eyebrow">My story</span>
-            <h2 className="mt-0.5 text-[clamp(1.9rem,2.8vw,3.2rem)] font-bold leading-[1.2] tracking-[-0.025em]">Let&apos;s go back in time.</h2>
+            <h2 className="mt-0.5 text-[clamp(1.9rem,2.8vw,3.2rem)] font-bold leading-[1.2] tracking-[-0.025em]"><HoverLetters text="Let's go back in time." /></h2>
             <div className="mt-[clamp(0.4rem,0.9vw,1.05rem)] text-[clamp(6rem,15vw,11rem)] md:text-[clamp(6rem,9.6vw,11rem)]">
               <div className="flex h-[1em] items-center overflow-hidden leading-none">
                 <YearDigits year={cur.year} dir={dir} className="font-bold leading-[1] tracking-[0.01em]" />

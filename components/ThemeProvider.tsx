@@ -8,11 +8,12 @@ interface Ctx { theme: Theme; toggle: () => void }
 const ThemeContext = createContext<Ctx>({ theme: "light", toggle: () => {} });
 export const useTheme = () => useContext(ThemeContext);
 
-export const THEME_KEY = "theme-mode";
-export const themeInitScript = `try{var m=localStorage.getItem("${THEME_KEY}");if(!m){m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=m}catch(e){}`;
+// v2: the site now starts dark, so a choice saved for the old paper colours is not carried over
+export const THEME_KEY = "theme-mode-v2";
+export const themeInitScript = `try{var m=localStorage.getItem("${THEME_KEY}");document.documentElement.dataset.theme=m==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}`;
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setTheme] = useState<Theme>("dark");
 
   useEffect(() => {
     const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";

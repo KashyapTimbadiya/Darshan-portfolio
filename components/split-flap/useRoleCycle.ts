@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useIntroRevealed } from "@/lib/intro-store";
 
 interface Options {
   count: number; // how many roles
@@ -19,7 +20,8 @@ export function useRoleCycle({ count, holdMs, reduced, onFinish }: Options) {
   const [flipping, setFlipping] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [held, setHeld] = useState(false); // paused on purpose
-  const paused = hovered || held;
+  const waiting = !useIntroRevealed(); // starts on the first role once the page is uncovered
+  const paused = hovered || held || waiting;
 
   const onFinishRef = useRef(onFinish);
   useEffect(() => { onFinishRef.current = onFinish; });

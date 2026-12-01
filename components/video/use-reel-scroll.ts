@@ -1,3 +1,5 @@
+import { useChangeCue } from "@/lib/sound/use-change-cue";
+import { playSound } from "@/lib/sound/engine";
 import { useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import { useCallback, useState, type RefObject } from "react";
 import { getLenis } from "@/lib/lenis-instance";
@@ -13,6 +15,8 @@ export function useReelScroll(section: RefObject<HTMLElement | null>, count: num
   const turn = useTransform(position, plateau);
   const [index, setIndex] = useState(0);
   useMotionValueEvent(position, "change", (v) => setIndex(Math.min(count - 1, Math.max(0, Math.round(v)))));
+
+  useChangeCue(index, (next, before) => playSound("slide", { pitch: next > before ? 3 : 0 }));
 
   /** The page scroll positions where the first and last reels are at the front. */
   const range = useCallback(() => {
