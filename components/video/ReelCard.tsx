@@ -13,12 +13,15 @@ interface ReelCardProps {
   readonly front: boolean;
   readonly withVideo: boolean;
   readonly playing: boolean;
+  /** Asked when the reel ends; false plays it again. */
+  readonly onEnd: () => boolean;
+  readonly onProgress: (fraction: number) => void;
   readonly onChoose: (index: number) => void;
   readonly register: (index: number, element: HTMLButtonElement | null) => void;
 }
 
 /** One reel standing on the ring. Cards further round fade into the room. */
-export function ReelCard({ reel, index, count, geometry, turn, front, withVideo, playing, onChoose, register }: ReelCardProps) {
+export function ReelCard({ reel, index, count, geometry, turn, front, withVideo, playing, onEnd, onProgress, onChoose, register }: ReelCardProps) {
   // the fading is done by a veil on top: fading the card itself would flatten the ring
   const veil = useTransform(turn, (v) => Math.min(0.82, distanceFromFront(index, v, count) * 0.3));
   const pointerEvents = useTransform(turn, (v) => (distanceFromFront(index, v, count) * geometry.step < 80 ? "auto" : "none"));
@@ -34,9 +37,10 @@ export function ReelCard({ reel, index, count, geometry, turn, front, withVideo,
       style={{ transform: `rotateY(${index * geometry.step}deg) translateZ(${geometry.radius}px)`, pointerEvents }}
     >
       <ReelPoster reel={reel} index={index} />
-      {withVideo && reel.src && <FrameVideo src={reel.src} poster={reel.poster} playing={playing} muted />}
+      {withVideo && reel.src && <FrameVideo src={reel.src} poster={reel.poster} playing={playing} muted onEnd={onEnd} onProgress={onProgress} />}
       <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-[var(--ve-accent)] transition-transform duration-500" style={{ transform: `scaleX(${front ? 1 : 0})` }} />
-      {front && <span className="pointer-events-none absolute inset-0 grid place-items-center"><PlayGlyph className="h-14 w-14 transition-transform duration-300 group-hover:scale-110" /></span>}
+      {/* over a reel that is playing, the play mark would look as if it had stopped */}
+      {front && !(withVideo && reel.src) && <span className="pointer-events-none absolute inset-0 grid place-items-center"><PlayGlyph className="h-14 w-14 transition-transform duration-300 group-hover:scale-110" /></span>}
       <motion.span aria-hidden className="pointer-events-none absolute inset-0 bg-[var(--ve-stage)]" style={{ opacity: veil }} />
     </motion.button>
   );

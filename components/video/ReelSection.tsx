@@ -63,7 +63,7 @@ export function ReelSection({ reels }: { reels: readonly Reel[] }) {
       <h2 id="ve-reels-title" className="sr-only">The reels</h2>
       {width === 0 ? <div className="ve-room min-h-[100svh]" />
         : geometry ? <ReelRing reels={reels} geometry={geometry} paused={viewing !== null} onOpen={open} bringToFront={bringToFront} />
-        : <ReelRow reels={reels} onOpen={open} bringToFront={bringToFront} />}
+        : <ReelRow reels={reels} autoplay={!reduced} paused={viewing !== null} onOpen={open} bringToFront={bringToFront} />}
       {viewing !== null && <ReelViewer reels={reels} start={viewing} onClose={close} />}
     </section>
   );

@@ -1,14 +1,15 @@
 "use client";
 
-import { motion, useTransform } from "motion/react";
+import { motion, useMotionValue, useTransform } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
-import type { Reel } from "@/lib/video-work";
+import { nextWithVideo, type Reel } from "@/lib/video-work";
 import { ReelCaption } from "./ReelCaption";
 import { ReelCard } from "./ReelCard";
 import { ReelTimeline } from "./ReelTimeline";
 import { STEP_VH, type RingGeometry } from "./ring-math";
 import { useReelScroll } from "./use-reel-scroll";
 import { useRingDrag } from "./use-ring-drag";
+import { useVisitorBusy } from "./use-visitor-busy";
 
 const SETTLE_MS = 220; // a reel must stay in front this long before its video is fetched
 
@@ -32,8 +33,10 @@ export function ReelRing({ reels, geometry, paused, onOpen, bringToFront }: Reel
   const transform = useTransform(turn, (v) => `translateZ(${-geometry.radius}px) rotateY(${-v * geometry.step}deg)`);
   const [settled, setSettled] = useState(0);
   const [inView, setInView] = useState(false);
-  const [held, setHeld] = useState(false); // the visitor paused the looping preview
   const heading = useRef<number | null>(null); // the reel the arrow keys are on the way to
+  const visitorBusy = useVisitorBusy();
+  const played = useMotionValue(-1); // how far through the playing reel is, for the timeline
+  const onProgress = useCallback((fraction: number) => played.set(fraction), [played]);
 
   useEffect(() => bringToFront(goTo), [bringToFront, goTo]);
 
@@ -80,6 +83,17 @@ export function ReelRing({ reels, geometry, paused, onOpen, bringToFront }: Reel
     goTo(to);
   };
 
+  /** When the reel at the front ends, the ring turns to the next one that has a video. */
+  const moveOn = () => {
+    const next = nextWithVideo(reels, index);
+    const box = section.current?.getBoundingClientRect();
+    // turning the ring scrolls the page, so only while the ring fills the screen and nobody is holding it
+    const filling = box && box.top <= 1 && box.bottom >= document.documentElement.clientHeight - 1;
+    if (next === null || !filling || document.hidden || visitorBusy()) return false;
+    goTo(next);
+    return true;
+  };
+
   const choose = useCallback((i: number) => (i === index ? onOpen(i) : goTo(i)), [index, onOpen, goTo]);
   const register = useCallback((i: number, element: HTMLButtonElement | null) => { cards.current[i] = element; }, []);
 
@@ -100,13 +114,13 @@ export function ReelRing({ reels, geometry, paused, onOpen, bringToFront }: Reel
           <span aria-hidden className="ve-floor pointer-events-none absolute left-1/2 top-1/2 h-16 -translate-x-1/2" style={{ width: geometry.cardW * 2.6, marginTop: geometry.cardH / 2 - 22 }} />
           <motion.div className="relative [transform-style:preserve-3d] will-change-transform" style={{ width: geometry.cardW, height: geometry.cardH, transform }}>
             {reels.map((reel, i) => (
-              <ReelCard key={i} reel={reel} index={i} count={count} geometry={geometry} turn={turn} front={i === index} withVideo={i === index && i === settled} playing={inView && !paused && !held} onChoose={choose} register={register} />
+              <ReelCard key={i} reel={reel} index={i} count={count} geometry={geometry} turn={turn} front={i === index} withVideo={i === index && i === settled} playing={inView && !paused} onEnd={moveOn} onProgress={onProgress} onChoose={choose} register={register} />
             ))}
           </motion.div>
         </div>
         <div className="space-y-5">
-          <ReelCaption reel={reels[index]} index={index} count={count} onOpen={() => onOpen(index)} preview={reels[index].src ? { held, onToggle: () => setHeld((h) => !h) } : undefined} />
-          <ReelTimeline reels={reels} index={index} position={position} onSelect={(i) => { heading.current = null; goTo(i); }} />
+          <ReelCaption reel={reels[index]} index={index} count={count} onOpen={() => onOpen(index)} />
+          <ReelTimeline reels={reels} index={index} position={position} played={played} onSelect={(i) => { heading.current = null; goTo(i); }} />
         </div>
       </div>
     </div>

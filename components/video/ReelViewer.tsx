@@ -2,10 +2,11 @@
 
 import { playSound } from "@/lib/sound/engine";
 import { AnimatePresence } from "motion/react";
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useModalDialog } from "@/components/graphic/use-modal-dialog";
 import { pad, type Reel } from "@/lib/video-work";
 import { ReelPoster } from "./ReelPoster";
+import { useReelSound } from "./use-reel-sound";
 import { ViewerSlide } from "./ViewerSlide";
 
 const SWIPE_PX = 50;
@@ -19,21 +20,19 @@ interface ReelViewerProps {
   readonly onClose: (index: number) => void;
 }
 
-/** One reel at a time, filling the screen. It starts with sound, or silent if the browser refuses. */
+/** One reel at a time, filling the screen, with sound unless the site's sound is off. It cannot be paused. */
 export function ReelViewer({ reels, start, onClose }: ReelViewerProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const swipeFrom = useRef<number | null>(null);
   const [[index, direction], setPlace] = useState<[number, number]>([start, 1]);
-  const [muted, setMuted] = useState(false);
-  const [playing, setPlaying] = useState(true);
+  const { muted, onSoundBlocked, toggle } = useReelSound();
   const count = reels.length;
   const reel = reels[index];
   const anyVideo = reels.some((r) => r.src);
   useModalDialog(dialog);
 
   useEffect(() => { playSound("open"); }, []);
-  const step = (by: 1 | -1) => { playSound("slide", { pitch: by > 0 ? 3 : 0 }); setPlace(([i]) => [(i + by + count) % count, by]); setPlaying(true); };
-  const silence = useCallback(() => setMuted(true), []);
+  const step = (by: 1 | -1) => { playSound("slide", { pitch: by > 0 ? 3 : 0 }); setPlace(([i]) => [(i + by + count) % count, by]); };
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     e.preventDefault();
@@ -56,7 +55,7 @@ export function ReelViewer({ reels, start, onClose }: ReelViewerProps) {
           <Neighbour reels={reels} index={(index - 1 + count) % count} side={-1} onClick={() => step(-1)} />
           <div className="relative aspect-[9/16] [touch-action:none]" style={{ width: FRAME_W }} onPointerDown={(e) => { swipeFrom.current = e.clientX; }} onPointerUp={onPointerUp} onPointerCancel={() => { swipeFrom.current = null; }}>
             <AnimatePresence initial={false} custom={direction}>
-              <ViewerSlide key={index} reel={reel} index={index} direction={direction} playing={playing} muted={muted} onSoundBlocked={silence} />
+              <ViewerSlide key={index} reel={reel} index={index} direction={direction} muted={muted} onSoundBlocked={onSoundBlocked} />
             </AnimatePresence>
           </div>
           <Neighbour reels={reels} index={(index + 1) % count} side={1} onClick={() => step(1)} />
@@ -68,8 +67,7 @@ export function ReelViewer({ reels, start, onClose }: ReelViewerProps) {
         <div className="flex flex-wrap justify-center gap-2">
           <button type="button" data-sound="none" onClick={() => step(-1)} className={CONTROL} aria-label="Previous reel">← Prev</button>
           {/* kept in place for a sample, only switched off: a button that vanishes drops the keyboard's place */}
-          {anyVideo && <button type="button" aria-disabled={!reel.src} onClick={() => { if (reel.src) setPlaying((p) => !p); }} className={CONTROL}>{playing ? "Pause" : "Play"}</button>}
-          {anyVideo && <button type="button" aria-disabled={!reel.src} onClick={() => { if (reel.src) setMuted((m) => !m); }} className={CONTROL}>{muted ? "Sound on" : "Sound off"}</button>}
+          {anyVideo && <button type="button" data-reel-sound aria-disabled={!reel.src} onClick={() => { if (reel.src) toggle(); }} className={CONTROL}>{muted ? "Sound on" : "Sound off"}</button>}
           <button type="button" data-sound="none" onClick={() => step(1)} className={CONTROL} aria-label="Next reel">Next →</button>
         </div>
       </div>
