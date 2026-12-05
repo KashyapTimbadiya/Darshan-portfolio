@@ -1,54 +1,122 @@
-/* The Video Editor page: an editing desk in the site's paper colours, light and dark. */
+/* The Video Editor page: a production in three acts. The cover follows the site's light and dark themes; the
+   edit suite and the credits are always dark, as editing rooms and cinemas are. */
 .ve {
   --ve-accent: #6a4ee0;
-  --ve-accent-ink: #5236c4; /* accent for small text on the light page */
-  --ve-stage: #e9e5f8;
-  --ve-panel: #ffffff;
   --ve-film: #17122e;
   --ve-hole: #f5f3fb;
 }
 :root[data-theme="dark"] .ve {
   --ve-accent: #a995ff;
-  --ve-accent-ink: #c4b5ff;
-  --ve-stage: #130f24;
-  --ve-panel: #17122e;
   --ve-film: #0d0a1a;
   --ve-hole: #3a3166;
 }
 
 .ve-wide { width: 100%; padding-inline: 20px; }
-@media (min-width: 768px) { .ve-wide { padding-inline: clamp(58px, 5.5vw, 80px); } }
+@media (min-width: 768px) { .ve-wide { padding-inline: clamp(40px, 4.5vw, 72px); } }
 
-/* small spaced-out labels, in the site's own typeface */
 .ve-label { font-family: var(--font-sans); letter-spacing: .09em; text-transform: uppercase; }
+.ve-mono { font-family: var(--font-mono); }
 
-/* the room the ring turns in. `clip`, not `hidden`: hidden would stop the stage sticking */
-.ve-room {
-  overflow-x: clip;
+/* ---------- act one: the cover ---------- */
+.ve-hero-glow {
   background:
-    radial-gradient(60% 46% at 50% 42%, color-mix(in srgb, var(--ve-accent) 24%, transparent), transparent 100%),
-    linear-gradient(180deg, transparent, var(--ve-stage) 18%, var(--ve-stage) 82%, transparent);
+    radial-gradient(40% 50% at 78% 45%, color-mix(in srgb, var(--ve-accent) 22%, transparent), transparent 70%),
+    radial-gradient(30% 40% at 10% 90%, color-mix(in srgb, #ff4d4d 10%, transparent), transparent 70%);
 }
-/* the pool of light the ring stands in */
-.ve-floor { background: radial-gradient(50% 50%, color-mix(in srgb, var(--ve-accent) 38%, transparent), transparent 100%); }
+.ve-marker-rail::before {
+  content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 1px;
+  background: repeating-linear-gradient(180deg, var(--muted) 0 3px, transparent 3px 7px); opacity: .5;
+}
+.ve-cta { background: var(--fg); color: var(--bg); transition: transform .25s, box-shadow .25s; }
+.ve-cta:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -12px color-mix(in srgb, var(--ve-accent) 70%, transparent); }
 
-.ve-card { backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 24px 50px -20px rgba(0,0,0,.55); }
+/* viewfinder corner brackets */
+.ve-focus {
+  --c: rgba(255,255,255,.85);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 22px 2px, linear-gradient(var(--c), var(--c)) top left / 2px 22px,
+    linear-gradient(var(--c), var(--c)) top right / 22px 2px, linear-gradient(var(--c), var(--c)) top right / 2px 22px,
+    linear-gradient(var(--c), var(--c)) bottom left / 22px 2px, linear-gradient(var(--c), var(--c)) bottom left / 2px 22px,
+    linear-gradient(var(--c), var(--c)) bottom right / 22px 2px, linear-gradient(var(--c), var(--c)) bottom right / 2px 22px;
+  background-repeat: no-repeat;
+}
+.ve-slate-stick { background: repeating-linear-gradient(-55deg, #f4f1ea 0 16px, #141414 16px 32px); border: 2px solid #141414; }
+
+.ve-rec { animation: ve-blink 1.1s steps(1) infinite; }
+@keyframes ve-blink { 50% { opacity: .15; } }
+
+.ve-meter { background: linear-gradient(0deg, #7fe3d0 0 60%, #ffd36b 60% 85%, #ff4d4d 85%); animation: ve-level .9s ease-in-out infinite alternate; transform-origin: bottom; }
+@keyframes ve-level { 0% { transform: scaleY(.25); } 30% { transform: scaleY(.8); } 55% { transform: scaleY(.45); } 80% { transform: scaleY(.95); } 100% { transform: scaleY(.35); } }
 
 /* film stock: a dark strip with a row of sprocket holes */
-.ve-film { background: var(--ve-film); color: #f1eee8; }
+.ve-film { background: var(--ve-film); }
 .ve-sprockets { height: 9px; background: repeating-linear-gradient(90deg, transparent 0 7px, var(--ve-hole) 7px 17px, transparent 17px 24px); }
 
-/* the editing timeline */
-.ve-ruler { height: 8px; background: repeating-linear-gradient(90deg, var(--muted) 0 1px, transparent 1px 12px); opacity: .45; }
-.ve-wave { background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px); mask-image: linear-gradient(90deg, #000, rgba(0,0,0,.35) 22%, #000 38%, rgba(0,0,0,.5) 61%, #000 74%, rgba(0,0,0,.3)); }
+/* ---------- act two: the edit suite ---------- */
+.ve-suite {
+  --s-bg: #0a0910;
+  --s-panel: #14121c;
+  --s-line: rgba(255,255,255,.08);
+  --s-text: #ecebf3;
+  --s-muted: #8d88a5;
+  background:
+    radial-gradient(50% 40% at 50% 0%, rgba(169,149,255,.16), transparent 70%),
+    var(--s-bg);
+  color: var(--s-text);
+}
+.ve-window { background: #100e17; border: 1px solid var(--s-line); box-shadow: 0 50px 120px -40px rgba(0,0,0,.9), 0 0 0 1px rgba(169,149,255,.06); }
+.ve-panel { background: var(--s-panel); border: 1px solid var(--s-line); }
+.ve-stage { background: radial-gradient(60% 55% at 50% 50%, rgba(169,149,255,.12), transparent 75%), #07060b; border: 1px solid var(--s-line); }
 
-/* the fallback row, used with reduced motion or where the ring does not fit */
-.ve-row { scrollbar-width: none; }
-.ve-row::-webkit-scrollbar { display: none; }
+.ve-key {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; border-radius: 8px;
+  background: linear-gradient(#24212f, #1a1824); border: 1px solid rgba(255,255,255,.1); border-bottom-width: 3px;
+  color: var(--s-text); font-weight: 600; transition: transform .08s, border-color .2s, background .2s;
+}
+.ve-key:hover:not(:disabled) { border-color: rgba(169,149,255,.55); }
+.ve-key:active:not(:disabled), .ve-key-down { transform: translateY(2px); border-bottom-width: 1px; background: #2c2840; }
+.ve-key:disabled { opacity: .35; cursor: not-allowed; }
+.ve-key-on { border-color: #7fe3d0; color: #7fe3d0; }
+.ve-kbd { font-family: var(--font-mono); font-size: 10px; padding: 1px 5px; border-radius: 4px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); }
 
-.ve-dialog { border: 0; padding: 0; max-width: none; max-height: none; width: 100vw; height: 100dvh; background: #0b0817; color: #f1eee8; }
-.ve-dialog::backdrop { background: rgba(10,8,8,.8); }
+.ve-scroll { scrollbar-width: thin; }
 
-/* Once a reel is playing, the still picture under it is hidden: on rounded, tilted cards it would otherwise show
-   through at the edges as a thin line of another colour. */
+/* title-safe and action-safe frames on the monitor */
+.ve-safe { border: 1px dashed rgba(255,255,255,.18); border-radius: 4px; }
+.ve-safe::after { content: ""; position: absolute; inset: 7%; border: 1px dashed rgba(255,255,255,.1); }
+
+.ve-monitor:fullscreen { aspect-ratio: auto; width: 100vw; height: 100vh; border-radius: 0; }
+.ve-monitor:fullscreen video, .ve-monitor:fullscreen img { object-fit: contain; }
+
+/* looks */
+.ve-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay; opacity: .55; animation: ve-grain .5s steps(4) infinite;
+}
+@keyframes ve-grain { 0% { background-position: 0 0; } 25% { background-position: -40px 20px; } 50% { background-position: 30px -30px; } 75% { background-position: -20px -50px; } 100% { background-position: 0 0; } }
+.ve-scan {
+  background: repeating-linear-gradient(180deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+}
+.ve-scan::after {
+  content: ""; position: absolute; inset-inline: 0; height: 12%; top: -12%;
+  background: linear-gradient(180deg, transparent, rgba(255,255,255,.12), transparent);
+  animation: ve-track 3.2s linear infinite;
+}
+@keyframes ve-track { to { top: 112%; } }
+
+/* the timeline */
+.ve-tracks { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent; }
+.ve-ruler-track { background-image: linear-gradient(90deg, rgba(255,255,255,.22) 1px, transparent 1px); background-repeat: repeat-x; background-position-y: bottom; background-size: 10px 6px; }
+.ve-clip { background-size: auto 100%; background-repeat: repeat-x; background-color: #000; }
+.ve-wave { background-image: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px); mask-image: linear-gradient(90deg, #000, rgba(0,0,0,.35) 9%, #000 17%, rgba(0,0,0,.5) 26%, #000 33%, rgba(0,0,0,.3) 41%, #000 52%, rgba(0,0,0,.45) 63%, #000 71%, rgba(0,0,0,.3) 84%, #000); mask-size: 140px 100%; }
+
+/* ---------- act three: the credits ---------- */
+.ve-credits { background: #07060b; color: #fff; }
+
+/* Once a reel is playing, the still picture under it is hidden: at rounded corners it would show through as a thin line. */
 .ve img:has(+ video[data-showing]) { visibility: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ve-rec, .ve-meter, .ve-grain, .ve-scan::after { animation: none; }
+}

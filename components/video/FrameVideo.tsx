@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 
 const MOVE_LIMIT_MS = 2500; // how long a move to the next reel may take
 
@@ -16,14 +16,21 @@ interface FrameVideoProps {
   /** Told, every frame, how far through the reel is (0 to 1); -1 when it can no longer say. */
   readonly onProgress?: (fraction: number) => void;
   readonly className?: string;
+  /** Given, it is pointed at the video element, for scrubbing and reading its length. */
+  readonly videoRef?: RefObject<HTMLVideoElement | null>;
 }
 
 /**
  * A reel on repeat (unless `onEnd` takes over). It plays, without stopping, for as long as it is asked to. The pause is a layout-effect cleanup so it also runs when the
  * page is merely hidden (earlier pages stay in the document, and a video would otherwise keep playing).
  */
-export function FrameVideo({ src, poster, playing, muted, onSoundBlocked, onEnd, onProgress, className = "" }: FrameVideoProps) {
+export function FrameVideo({ src, poster, playing, muted, onSoundBlocked, onEnd, onProgress, className = "", videoRef }: FrameVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
+  useLayoutEffect(() => {
+    if (!videoRef) return;
+    videoRef.current = ref.current;
+    return () => { videoRef.current = null; };
+  }, [videoRef]);
 
   useLayoutEffect(() => {
     const video = ref.current;
