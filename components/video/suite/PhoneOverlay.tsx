@@ -29,7 +29,7 @@ function useClipFill(time: MotionValue<number>, start: number, length: number) {
 function Segment({ place, at, start, length, time, onSelect }: { place: number; at: number; start: number; length: number; time: MotionValue<number>; onSelect: (place: number) => void }) {
   const fill = useClipFill(time, start, length);
   return (
-    <button type="button" onClick={() => onSelect(place)} aria-label={`Clip ${place + 1}`} aria-current={place === at ? "true" : undefined} className="flex h-5 min-w-1 items-center" style={{ flex: `${Math.max(length, 1)} 1 0` }}>
+    <button type="button" onClick={() => onSelect(place)} aria-label={`Clip ${place + 1}`} aria-current={place === at ? "true" : undefined} className="flex h-5 min-w-1 flex-1 items-center">
       <span className="relative block h-[3px] w-full overflow-hidden rounded-full bg-white/30">
         {place < at && <span className="absolute inset-0 bg-white" />}
         {place === at && <motion.span className="absolute inset-0 origin-left bg-white" style={{ scaleX: fill }} />}
@@ -53,7 +53,7 @@ export function PhoneOverlay({ lengths, starts, at, time, paused, muted, look, s
   ];
   return (
     <div className="lg:hidden">
-      {/* one bar per clip, sized by its length */}
+      {/* one bar per clip, all the same width (as in story apps): each fills over its own clip's length */}
       <nav aria-label="Clips" className="absolute inset-x-3 top-1.5 z-20 flex gap-1">
         {lengths.map((length, place) => <Segment key={place} place={place} at={at} start={starts[place] ?? 0} length={length} time={time} onSelect={onSelect} />)}
       </nav>
