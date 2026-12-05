@@ -5,6 +5,7 @@ import { motion, useAnimationFrame, useMotionValue, useScroll, useSpring, useTra
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { DOORS, SITE, type ServicePageData } from "@/lib/data";
 import { useIntroRevealed } from "@/lib/intro-store";
+import { useIsPhone } from "@/lib/use-is-phone";
 import { playSound } from "@/lib/sound/engine";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import { FPS, pad, type Reel } from "@/lib/video-work";
@@ -62,7 +63,7 @@ function Slate({ reduced, go }: { reduced: boolean; go: boolean }) {
   }, [reduced, go]);
   if (reduced) return null;
   return (
-    <motion.div aria-hidden className="absolute inset-x-[8%] top-[30%] z-20" initial={{ y: 0, rotate: 0, opacity: 1 }} animate={gone ? { y: "160%", rotate: 14, opacity: 0 } : { y: 0, rotate: -3, opacity: 1 }} transition={{ duration: 0.7, ease: [0.6, 0, 0.4, 1] }}>
+    <motion.div aria-hidden className="absolute inset-x-[8%] top-[30%] z-20 max-lg:inset-x-[20%] max-lg:top-[17%]" initial={{ y: 0, rotate: 0, opacity: 1 }} animate={gone ? { y: "160%", rotate: 14, opacity: 0 } : { y: 0, rotate: -3, opacity: 1 }} transition={{ duration: 0.7, ease: [0.6, 0, 0.4, 1] }}>
       <motion.div className="ve-slate-stick h-[14%] min-h-6 origin-bottom-left rounded-t-sm" initial={{ rotate: -26 }} animate={go ? { rotate: [-26, -26, 0] } : undefined} transition={{ duration: 0.9, times: [0, 0.75, 1], ease: "easeIn" }} />
       <div className="ve-slate-stick h-[14%] min-h-6" />
       <div className="ve-mono grid grid-cols-3 gap-px bg-white/40 text-[10px] text-white">
@@ -93,32 +94,34 @@ function Viewfinder({ reels, reduced, go }: { reels: readonly Reel[]; reduced: b
   }, []);
 
   return (
-    <div ref={box} className="relative mx-auto aspect-[9/16] h-[min(66svh,600px)] max-w-[78vw]">
-      {/* the next takes, stacked behind */}
+    <div ref={box} className="relative mx-auto aspect-[9/16] max-lg:h-full max-lg:w-full max-lg:aspect-auto lg:h-[min(66svh,600px)] lg:max-w-[78vw]">
+      {/* the next takes, stacked behind (on wide screens only: a phone shows the one camera) */}
       {dailies.map((reel, i) => (
-        <motion.div key={reel.src} aria-hidden className="absolute inset-0 overflow-hidden rounded-[18px] opacity-70 shadow-2xl" initial={reduced ? false : { rotate: 0, x: 0 }} animate={go ? { rotate: i === 0 ? -9 : 8, x: i === 0 ? "-22%" : "22%", y: "4%" } : undefined} transition={{ delay: 1.9 + i * 0.12, duration: 1, ease: EASE }}>
+        <motion.div key={reel.src} aria-hidden className="absolute inset-0 overflow-hidden rounded-[18px] opacity-70 shadow-2xl max-lg:hidden" initial={reduced ? false : { rotate: 0, x: 0 }} animate={go ? { rotate: i === 0 ? -9 : 8, x: i === 0 ? "-22%" : "22%", y: "4%" } : undefined} transition={{ delay: 1.9 + i * 0.12, duration: 1, ease: EASE }}>
           <Image src={reel.poster} alt="" fill sizes="300px" className="object-cover saturate-50" />
           <span className="absolute inset-0 bg-[var(--bg)]/40" />
         </motion.div>
       ))}
 
-      <div className="absolute inset-0 overflow-hidden rounded-[18px] bg-[#0b0a10] shadow-[0_40px_90px_-30px_rgba(20,10,60,.7)] ring-1 ring-white/10">
+      <div className="absolute inset-0 overflow-hidden rounded-[18px] bg-[#0b0a10] shadow-[0_40px_90px_-30px_rgba(20,10,60,.7)] ring-1 ring-white/10 max-lg:rounded-none max-lg:shadow-none max-lg:ring-0">
         {first && (
           <>
-            <Image src={first.poster} alt="" fill sizes="(min-width: 1024px) 340px, 78vw" className="object-cover" preload />
+            <Image src={first.poster} alt="" fill sizes="(min-width: 1024px) 340px, 100vw" className="object-cover" preload />
             {!reduced && <FrameVideo src={first.src} poster={first.poster} playing={inView} muted />}
           </>
         )}
         <span aria-hidden className="absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_50%,transparent_55%,rgba(0,0,0,.6))]" />
+        {/* on a phone the reel is the backdrop: it fades into the page where the words begin */}
+        <span aria-hidden className="ve-hero-fade absolute inset-0 lg:hidden" />
 
         {/* viewfinder marks */}
-        <motion.span aria-hidden className="ve-focus absolute inset-[9%]" initial={reduced ? false : { scale: 1.25, opacity: 0 }} animate={go ? { scale: 1, opacity: 1 } : undefined} transition={{ delay: 0.3, duration: 1.1, ease: EASE }} />
-        <span aria-hidden className="absolute left-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 opacity-70"><span className="absolute left-1/2 h-full w-px bg-white" /><span className="absolute top-1/2 h-px w-full bg-white" /></span>
-        <div aria-hidden className="ve-mono absolute inset-x-4 top-4 flex items-center justify-between text-[11px] text-white">
+        <motion.span aria-hidden className="ve-focus absolute inset-[9%] max-lg:hidden" initial={reduced ? false : { scale: 1.25, opacity: 0 }} animate={go ? { scale: 1, opacity: 1 } : undefined} transition={{ delay: 0.3, duration: 1.1, ease: EASE }} />
+        <span aria-hidden className="absolute left-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 opacity-70 max-lg:hidden"><span className="absolute left-1/2 h-full w-px bg-white" /><span className="absolute top-1/2 h-px w-full bg-white" /></span>
+        <div aria-hidden className="ve-mono absolute inset-x-4 top-4 flex items-center justify-between text-[11px] text-white max-lg:inset-x-5 max-lg:top-[96px]">
           <span className="flex items-center gap-1.5"><span className="ve-rec h-2.5 w-2.5 rounded-full bg-[#ff4d4d]" />REC</span>
           <span>{FPS} FPS</span>
         </div>
-        <div aria-hidden className="ve-mono absolute inset-x-4 bottom-4 flex items-end justify-between text-white">
+        <div aria-hidden className="ve-mono absolute inset-x-4 bottom-4 flex items-end justify-between text-white max-lg:inset-x-5 max-lg:bottom-auto max-lg:top-[120px]">
           <TimecodeText seconds={clock} className="text-[13px]" />
           <span className="flex h-10 gap-1">{[0, 1].map((c) => <span key={c} className="ve-meter w-1.5 rounded-sm" style={{ animationDelay: `${c * -0.37}s` }} />)}</span>
         </div>
@@ -132,6 +135,7 @@ function Viewfinder({ reels, reduced, go }: { reels: readonly Reel[]; reduced: b
 export function EditHero({ data, reels }: { data: ServicePageData; reels: readonly Reel[] }) {
   const reduced = usePrefersReducedMotion();
   const go = useIntroRevealed(); // the entrance waits for the intro film to clear
+  const isPhone = useIsPhone(); // on a phone the camera is the backdrop, so it holds still
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const camY = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 140]);
@@ -140,10 +144,10 @@ export function EditHero({ data, reels }: { data: ServicePageData; reels: readon
   const points = DOORS.find((d) => d.href === `/${data.slug}`)?.points ?? [];
 
   return (
-    <motion.header ref={ref} className="ve-hero ve-wide relative overflow-hidden pb-20" style={{ paddingTop: HEADER_CLEARANCE }} variants={intro} initial="hidden" animate={go ? "shown" : "hidden"}>
+    <motion.header ref={ref} className="ve-hero ve-wide relative overflow-hidden pb-20 max-lg:min-h-[100svh]" style={{ paddingTop: HEADER_CLEARANCE }} variants={intro} initial="hidden" animate={go ? "shown" : "hidden"}>
       <span aria-hidden className="ve-hero-glow pointer-events-none absolute inset-0" />
-      <div className="relative mx-auto grid max-w-[1320px] items-center gap-12 lg:grid-cols-[1.25fr_1fr]">
-        <motion.div style={{ y: textY }}>
+      <div className="mx-auto grid max-w-[1320px] items-center gap-12 lg:relative lg:grid-cols-[1.25fr_1fr]">
+        <motion.div className="relative z-10 max-lg:pt-[30svh]" style={{ y: textY }}>
           <motion.p variants={rise} className="ve-label flex items-center gap-2.5 text-[11px] text-[var(--muted)]">
             <span aria-hidden className="ve-rec h-2 w-2 rounded-full bg-[#ff4d4d]" /> 01 — Rolling · Promos, reels &amp; sports edits
           </motion.p>
@@ -174,7 +178,7 @@ export function EditHero({ data, reels }: { data: ServicePageData; reels: readon
           </motion.div>
         </motion.div>
 
-        <motion.div style={{ y: camY, rotate: camTilt }}>
+        <motion.div className="max-lg:absolute max-lg:inset-0" style={isPhone ? undefined : { y: camY, rotate: camTilt }}>
           <Viewfinder reels={reels} reduced={reduced} go={go} />
         </motion.div>
       </div>

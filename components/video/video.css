@@ -27,6 +27,12 @@
   content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 1px;
   background: repeating-linear-gradient(180deg, var(--muted) 0 3px, transparent 3px 7px); opacity: .5;
 }
+.ve-hero-fade {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--bg) 55%, transparent) 0, transparent 12svh, transparent 20svh,
+    color-mix(in srgb, var(--bg) 72%, transparent) 33svh, color-mix(in srgb, var(--bg) 92%, transparent) 52svh, var(--bg) 70svh);
+  /* in screen heights, not the hero's: the words start 30svh down however long the hero is */
+}
 .ve-cta { background: var(--fg); color: var(--bg); transition: transform .25s, box-shadow .25s; }
 .ve-cta:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -12px color-mix(in srgb, var(--ve-accent) 70%, transparent); }
 

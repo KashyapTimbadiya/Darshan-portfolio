@@ -93,12 +93,12 @@ export function Timeline({ reels, order, lengths, at, total, time, reduced, onSe
 
   return (
     <div className="ve-panel overflow-hidden rounded-xl">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--s-line)] px-3 py-2">
-        <p className="ve-mono text-[11px] uppercase tracking-[0.12em] text-[var(--s-muted)]">
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--s-line)] px-3 py-2 lg:flex-wrap">
+        <p className="ve-mono min-w-0 truncate text-[11px] uppercase tracking-[0.12em] text-[var(--s-muted)]">
           Sequence 01 · {order.length} {order.length === 1 ? "clip" : "clips"} · <span className="text-[var(--s-text)]">{timecode(total)}</span>
         </p>
         <p className="hidden text-[11px] text-[var(--s-muted)] md:block">Drag <span aria-hidden>⠿</span> to recut the order · drag the ruler to scrub</p>
-        <div className="flex items-center gap-1" role="group" aria-label="Timeline zoom">
+        <div className="flex shrink-0 items-center gap-1" role="group" aria-label="Timeline zoom">
           <button type="button" onClick={() => zoomBy(1 / 1.5)} disabled={zoom <= MIN_ZOOM} className="ve-key" aria-label="Zoom out">−</button>
           <button type="button" onClick={() => { setChosenZoom(null); playSound("click"); }} className="ve-key px-2 text-[10px]" aria-label="Fit the whole sequence">Fit</button>
           <button type="button" onClick={() => zoomBy(1.5)} disabled={zoom >= MAX_ZOOM} className="ve-key" aria-label="Zoom in">+</button>

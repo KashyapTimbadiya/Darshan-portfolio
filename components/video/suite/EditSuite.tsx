@@ -4,6 +4,7 @@ import { useMotionValue } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { HoverLetters } from "@/components/fx/HoverLetters";
 import { playSound, setQuiet } from "@/lib/sound/engine";
+import { useIsPhone } from "@/lib/use-is-phone";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import { FPS, pad, timecode, type Reel } from "@/lib/video-work";
 import { useReelSound } from "../use-reel-sound";
@@ -11,8 +12,27 @@ import { Bin } from "./Bin";
 import { LOOKS } from "./looks";
 import { Monitor } from "./Monitor";
 import { Timeline } from "./Timeline";
+import { PhoneOverlay, type Sheet } from "./PhoneOverlay";
 import { ownScroll, useOverflowing } from "./use-overflowing";
 import { useSequence } from "./use-sequence";
+
+/** On a phone, a panel is a sheet that slides up over the reel. Wide screens ignore all of this. */
+const SHEET = "max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:flex max-lg:flex-col max-lg:rounded-t-2xl max-lg:border-t max-lg:border-white/10 max-lg:bg-[#100e17] max-lg:px-2 max-lg:pb-2 max-lg:shadow-[0_-24px_60px_rgba(0,0,0,.65)] max-lg:transition-transform max-lg:duration-300 max-lg:ease-out";
+const TALL_SHEET = "max-lg:h-[60%]";
+const SHEET_NAMES: Record<Sheet, string> = { timeline: "Timeline", clips: "Clips", looks: "Try a look", info: "Clip info" };
+
+/** The top of a sheet: a grab bar, its name and a close button. Phones only. */
+function SheetHead({ name, onClose }: { name: string; onClose: () => void }) {
+  return (
+    <div className="relative flex items-center justify-between px-2 pb-2 pt-4 lg:hidden">
+      <span aria-hidden className="absolute left-1/2 top-1.5 h-1 w-10 -translate-x-1/2 rounded-full bg-white/25" />
+      <h3 className="text-sm font-bold">{name}</h3>
+      <button type="button" onClick={onClose} aria-label={`Close ${name}`} className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-sm">✕</button>
+    </div>
+  );
+}
+const SWIPE_PX = 50; // a sideways swipe this long on the monitor changes clip
+const TAP_PX = 8; // a touch that moves less than this is a tap: play or pause
 
 const SEEK_LIMIT_MS = 400; // a seek that never reports back is given up after this long
 const KEY_FLASH_MS = 160;
@@ -48,6 +68,9 @@ export function EditSuite({ reels }: { reels: readonly Reel[] }) {
   const [lookId, setLookId] = useState(LOOKS[0].id);
   const [inView, setInView] = useState(false);
   const [pressed, setPressed] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const isPhone = useIsPhone();
+  const swipeFrom = useRef<number | null>(null);
   const { muted: siteMuted, onSoundBlocked, toggle: toggleSiteSound } = useReelSound();
   const muted = !listen || siteMuted;
 
@@ -150,7 +173,13 @@ export function EditSuite({ reels }: { reels: readonly Reel[] }) {
   };
 
   const several = seq.order.length > 1;
-  const keyClass = (k: string) => `ve-key h-11 flex-1 gap-1.5 text-xs ${pressed === k ? "ve-key-down" : ""}`;
+  const keyClass = (k: string) => `ve-key h-11 gap-1.5 text-xs lg:col-span-2 ${pressed === k ? "ve-key-down" : ""}`;
+  const openSheet = (next: Sheet) => { setSheet((now) => (now === next ? null : next)); playSound("click"); };
+  /** A panel's place on a phone: up over the reel when it is the open one, out of sight below when not. */
+  const sheetProps = (t: Sheet) => ({
+    className: `${SHEET} ${sheet === t ? "max-lg:translate-y-0" : "max-lg:pointer-events-none max-lg:translate-y-[105%]"}`,
+    inert: isPhone && sheet !== t,
+  });
 
   return (
     <section ref={section} id="ve-suite" aria-labelledby="ve-suite-title" className="ve-suite ve-wide scroll-mt-16 py-20 md:py-28">
@@ -162,25 +191,40 @@ export function EditSuite({ reels }: { reels: readonly Reel[] }) {
           </div>
           <p className="max-w-md text-sm leading-relaxed text-[var(--s-muted)]">
             The real reels, loaded into an editor you can use. Pick a clip, drag the ruler to scrub, drag <span aria-hidden>⠿</span> to recut the running order, or try a look.
+            <span className="md:hidden"> Swipe the reel for the next one, tap it to pause, and open the timeline, clips and looks from the buttons on its right.</span>
             <span className="hidden md:inline"> On a keyboard: <kbd className="ve-kbd">J</kbd> <kbd className="ve-kbd">K</kbd> <kbd className="ve-kbd">L</kbd>.</span>
           </p>
         </header>
 
         <div id="ve-editor" className="ve-window scroll-mt-[88px] overflow-hidden rounded-2xl">
           {/* the editor's title bar */}
-          <div aria-hidden className="flex items-center gap-4 border-b border-[var(--s-line)] px-4 py-2.5">
+          <div aria-hidden className="flex items-center gap-4 border-b border-[var(--s-line)] px-4 py-2.5 max-lg:hidden">
             <span className="flex gap-1.5"><i className="h-3 w-3 rounded-full bg-[#ff5f57]" /><i className="h-3 w-3 rounded-full bg-[#febc2e]" /><i className="h-3 w-3 rounded-full bg-[#28c840]" /></span>
             <span className="hidden gap-4 text-[12px] text-[var(--s-muted)] md:flex">{["File", "Edit", "Clip", "Sequence", "Markers", "Window"].map((m) => <span key={m}>{m}</span>)}</span>
             <span className="ve-mono ml-auto truncate text-[11px] text-[var(--s-muted)]">darshan_reels.prproj · {FPS} fps · 9:16</span>
           </div>
 
-          {/* sized so the whole editor, timeline included, fits on one screen under the menu */}
-          <div className="grid gap-3 p-3 lg:h-[clamp(380px,calc(100svh-370px),720px)] lg:grid-cols-[minmax(220px,270px)_minmax(0,1fr)_minmax(250px,300px)]">
-            <div className="hidden min-h-0 lg:block">
-              <Bin reels={reels} order={seq.order} lengths={seq.lengths} current={seq.current} onPick={(i) => select(seq.order.indexOf(i))} />
+          {/* Desktop: bin, monitor and inspector side by side, the timeline under them, all on one screen below the menu.
+              Phone: the reel fills the editor like a reel app, with buttons down its right side that slide each panel up over
+              it as a sheet. Each part is drawn once and only placed differently. */}
+          <div className="gap-3 p-3 max-lg:relative max-lg:h-[calc(100svh-100px)] max-lg:min-h-[520px] max-lg:overflow-hidden max-lg:p-0 lg:grid lg:grid-cols-[minmax(220px,270px)_minmax(0,1fr)_minmax(250px,300px)] lg:grid-rows-[clamp(356px,calc(100svh-394px),696px)_auto]">
+            <div {...sheetProps("clips")} className={`min-h-0 ${sheetProps("clips").className} ${TALL_SHEET}`}>
+              <SheetHead name={SHEET_NAMES.clips} onClose={() => setSheet(null)} />
+              <div className="h-full min-h-0 max-lg:flex-1"><Bin reels={reels} order={seq.order} lengths={seq.lengths} current={seq.current} onPick={(i) => select(seq.order.indexOf(i))} /></div>
             </div>
 
-            <div className="ve-stage relative grid min-h-0 place-items-center overflow-hidden rounded-xl p-4 max-lg:h-[min(74svh,140vw)]">
+            <div
+              className="ve-stage relative grid min-h-0 place-items-center overflow-hidden rounded-xl p-4 [touch-action:pan-y] max-lg:absolute max-lg:inset-0 max-lg:rounded-none max-lg:border-0 max-lg:p-0"
+              onPointerDown={(e) => { if (e.pointerType !== "mouse") swipeFrom.current = e.clientX; }}
+              onPointerUp={(e) => {
+                if (swipeFrom.current === null) return;
+                const moved = e.clientX - swipeFrom.current;
+                swipeFrom.current = null;
+                if (Math.abs(moved) > SWIPE_PX) step(moved < 0 ? 1 : -1);
+                else if (Math.abs(moved) < TAP_PX && !(e.target instanceof Element && e.target.closest("button"))) togglePause();
+              }}
+              onPointerCancel={() => { swipeFrom.current = null; }}
+            >
               <Monitor
                 monitorRef={monitorRef}
                 reel={reel}
@@ -199,24 +243,40 @@ export function EditSuite({ reels }: { reels: readonly Reel[] }) {
                 onProgress={onProgress}
                 onSoundBlocked={onSoundBlocked}
               />
+              <PhoneOverlay
+                lengths={seq.lengths}
+                starts={seq.starts}
+                at={seq.at}
+                time={time}
+                paused={paused}
+                muted={muted}
+                look={look}
+                sheet={sheet}
+                onSheet={openSheet}
+                onSelect={select}
+                onSound={toggleSound}
+                onFullScreen={fullScreen}
+              />
             </div>
 
-            <div ref={inspector} className="ve-panel ve-scroll flex min-h-0 flex-col gap-5 overflow-y-auto rounded-xl p-4" {...ownScroll(inspectorOver)}>
-              <div role="group" aria-label="Transport">
-                <div className="flex gap-1.5">
-                  <button type="button" onClick={() => step(-1)} disabled={!several} className={keyClass("j")} aria-label="Previous clip (J)"><span aria-hidden>◀◀</span><kbd className="ve-kbd" aria-hidden>J</kbd></button>
-                  <button type="button" onClick={togglePause} className={keyClass("k")} aria-label={paused ? "Play (K)" : "Pause (K)"}><span aria-hidden>{paused ? "▶" : "❚❚"}</span><kbd className="ve-kbd" aria-hidden>K</kbd></button>
-                  <button type="button" onClick={() => step(1)} disabled={!several} className={keyClass("l")} aria-label="Next clip (L)"><span aria-hidden>▶▶</span><kbd className="ve-kbd" aria-hidden>L</kbd></button>
-                </div>
-                <div className="mt-1.5 flex gap-1.5">
-                  <button type="button" data-reel-sound onClick={toggleSound} aria-pressed={!muted} className={`ve-key h-10 flex-1 text-xs ${!muted ? "ve-key-on" : ""}`}>{muted ? "🔇 Sound off" : "🔊 Sound on"}</button>
-                  <button type="button" onClick={fullScreen} className="ve-key h-10 flex-1 text-xs">⛶ Full screen</button>
-                </div>
+            {/* a tap beside an open sheet puts it away */}
+            {sheet && <button type="button" aria-label="Close the panel" onClick={() => setSheet(null)} className="absolute inset-0 z-[25] bg-black/35 lg:hidden" />}
+
+            {/* on a phone this box steps aside (display: contents) and its parts take their own places */}
+            <div ref={inspector} className="ve-panel ve-scroll min-h-0 flex-col gap-5 overflow-y-auto rounded-xl p-4 max-lg:contents lg:flex" {...ownScroll(inspectorOver)}>
+              <div role="group" aria-label="Transport" className="grid gap-1.5 max-lg:hidden lg:grid-cols-6">
+                <button type="button" onClick={() => step(-1)} disabled={!several} className={keyClass("j")} aria-label="Previous clip (J)"><span aria-hidden>◀◀</span><kbd className="ve-kbd max-lg:hidden" aria-hidden>J</kbd></button>
+                <button type="button" onClick={togglePause} className={keyClass("k")} aria-label={paused ? "Play (K)" : "Pause (K)"}><span aria-hidden>{paused ? "▶" : "❚❚"}</span><kbd className="ve-kbd max-lg:hidden" aria-hidden>K</kbd></button>
+                <button type="button" onClick={() => step(1)} disabled={!several} className={keyClass("l")} aria-label="Next clip (L)"><span aria-hidden>▶▶</span><kbd className="ve-kbd max-lg:hidden" aria-hidden>L</kbd></button>
+                <button type="button" data-reel-sound onClick={toggleSound} aria-pressed={!muted} className={`ve-key h-11 gap-1.5 text-xs lg:col-span-3 lg:h-10 ${!muted ? "ve-key-on" : ""}`}><span aria-hidden>{muted ? "🔇" : "🔊"}</span><span className="max-lg:sr-only">{muted ? "Sound off" : "Sound on"}</span></button>
+                <button type="button" onClick={fullScreen} className="ve-key h-11 gap-1.5 text-xs lg:col-span-3 lg:h-10"><span aria-hidden>⛶</span><span className="max-lg:sr-only">Full screen</span></button>
               </div>
 
-              <div>
-                <h3 className="ve-mono text-[11px] uppercase tracking-[0.12em] text-[var(--s-muted)]">Inspector</h3>
-                <p className="mt-2 text-xl font-bold leading-tight tracking-tight">{reel.title}</p>
+              <div {...sheetProps("info")}>
+                <SheetHead name={SHEET_NAMES.info} onClose={() => setSheet(null)} />
+                <div className="max-lg:min-h-0 max-lg:overflow-y-auto max-lg:px-2 max-lg:pb-3">
+                <h3 className="ve-mono text-[11px] uppercase tracking-[0.12em] text-[var(--s-muted)] max-lg:sr-only">Inspector</h3>
+                <p className="text-xl font-bold leading-tight tracking-tight lg:mt-2">{reel.title}</p>
                 <dl className="ve-mono mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[11px]">
                   <dt className="text-[var(--s-muted)]">Client</dt><dd className="truncate text-right">{reel.client}</dd>
                   <dt className="text-[var(--s-muted)]">Type</dt><dd className="truncate text-right">{reel.kind}</dd>
@@ -224,11 +284,14 @@ export function EditSuite({ reels }: { reels: readonly Reel[] }) {
                   <dt className="text-[var(--s-muted)]">In point</dt><dd className="text-right">{timecode(seq.starts[seq.at] ?? 0)}</dd>
                   <dt className="text-[var(--s-muted)]">Clip</dt><dd className="text-right">{pad(seq.at + 1)} of {pad(seq.order.length)}</dd>
                 </dl>
+                </div>
               </div>
 
-              <div>
-                <h3 className="ve-mono text-[11px] uppercase tracking-[0.12em] text-[var(--s-muted)]">Try a look</h3>
-                <div className="mt-2 grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Look">
+              <div {...sheetProps("looks")}>
+                <SheetHead name={SHEET_NAMES.looks} onClose={() => setSheet(null)} />
+                <div className="max-lg:min-h-0 max-lg:overflow-y-auto max-lg:px-2 max-lg:pb-3">
+                <h3 className="ve-mono text-[11px] uppercase tracking-[0.12em] text-[var(--s-muted)] max-lg:sr-only">Try a look</h3>
+                <div className="grid grid-cols-2 gap-1.5 lg:mt-2" role="radiogroup" aria-label="Look">
                   {LOOKS.map((l) => (
                     <button key={l.id} type="button" role="radio" aria-checked={l.id === lookId} onClick={() => { setLookId(l.id); playSound("switch", { pitch: LOOKS.indexOf(l) }); }} className={`flex items-center gap-2 rounded-lg border px-2 py-1.5 text-left text-[11px] transition-colors ${l.id === lookId ? "border-[#a995ff] bg-[#a995ff]/15" : "border-[var(--s-line)] hover:border-white/25"}`}>
                       <span aria-hidden className="h-5 w-5 shrink-0 rounded-full ring-1 ring-white/20" style={{ background: `linear-gradient(135deg, ${l.swatch[0]} 50%, ${l.swatch[1]} 50%)` }} />
@@ -237,25 +300,27 @@ export function EditSuite({ reels }: { reels: readonly Reel[] }) {
                   ))}
                 </div>
                 <p className="mt-2 text-[10px] leading-snug text-[var(--s-muted)]">A live preview laid over the finished reel, for fun: not how it was delivered.</p>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="px-3 pb-3">
-            <Timeline
-              reels={reels}
-              order={seq.order}
-              lengths={seq.lengths}
-              at={seq.at}
-              total={seq.total}
-              time={time}
-              reduced={reduced}
-              onSelect={select}
-              onReorder={(next) => seq.reorder(next)}
-              onScrubStart={onScrubStart}
-              onScrub={onScrub}
-              onScrubEnd={onScrubEnd}
-            />
+            <div {...sheetProps("timeline")} className={`min-w-0 lg:col-span-3 ${sheetProps("timeline").className}`}>
+              <SheetHead name={SHEET_NAMES.timeline} onClose={() => setSheet(null)} />
+              <Timeline
+                reels={reels}
+                order={seq.order}
+                lengths={seq.lengths}
+                at={seq.at}
+                total={seq.total}
+                time={time}
+                reduced={reduced}
+                onSelect={select}
+                onReorder={(next) => seq.reorder(next)}
+                onScrubStart={onScrubStart}
+                onScrub={onScrub}
+                onScrubEnd={onScrubEnd}
+              />
+            </div>
           </div>
         </div>
       </div>
