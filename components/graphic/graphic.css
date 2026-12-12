@@ -46,3 +46,12 @@
 .gd-dialog::backdrop { background: rgba(7,5,15,.85); }
 .gd-zoom-in { animation: gd-zoom .4s cubic-bezier(.2,.8,.2,1); }
 @keyframes gd-zoom { from { opacity: 0; scale: .96; } }
+
+/* the Banners section: tilted rows that drift in opposite directions, held still while pointed at.
+   Each track holds its banners four times over, so moving it by a quarter (one full set) loops with no seam. */
+.gd-reel { overflow-x: clip; mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+.gd-reel-track { display: flex; width: max-content; animation: gd-reel 50s linear infinite; }
+.gd-reel[data-way="back"] .gd-reel-track { animation-direction: reverse; }
+.gd-reel:hover .gd-reel-track, .gd-reel:focus-within .gd-reel-track { animation-play-state: paused; }
+@keyframes gd-reel { to { transform: translateX(-25%); } }
+@media (prefers-reduced-motion: reduce) { .gd-reel { overflow-x: auto; scrollbar-width: none; } .gd-reel::-webkit-scrollbar { display: none; } .gd-reel-track { animation: none; } }

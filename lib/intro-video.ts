@@ -2,6 +2,16 @@
 export const FILM_SRC = "/intro/intro.mp4";
 export const FILM_SECONDS = 30;
 
+/** What opens the site on a phone: the vertical reel. Laptops and larger screens get FILM_SRC. */
+export const INTRO_PHONE_SRC = "/intro/intro-mobile.mp4";
+export const INTRO_PHONE_QUERY = "(max-width: 1023.98px)"; // the same width the pages switch to their phone layouts
+
+/**
+ * Picks the opening film for this screen. It runs in the page's very first HTML, right after the video tag,
+ * so the right film starts at once and a phone never begins (or downloads) the laptop one.
+ */
+export const introSourceScript = `(function(){var v=document.getElementById('intro-video');if(v)v.src=matchMedia('${INTRO_PHONE_QUERY}').matches?'${INTRO_PHONE_SRC}':'${FILM_SRC}'})()`;
+
 /** Where each scene of the film starts, in seconds, for the player's timeline. */
 export const FILM_CHAPTERS: readonly { readonly at: number; readonly name: string }[] = [
   { at: 0, name: "Open" },

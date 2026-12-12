@@ -2,13 +2,14 @@
 
 import { suppressScrollSounds } from "@/lib/sound/engine";
 import { useEffect, useRef, useState } from "react";
-import type { WorkSection } from "@/lib/graphic-work";
 import { getLenis } from "@/lib/lenis-instance";
 
 const NAV_CLEARANCE = 136; // px: the top bar plus this index
 
 /** The bar of sections that stays under the menu. The one being read is lit. */
-export function SectionIndex({ sections }: { sections: readonly WorkSection[] }) {
+export interface IndexEntry { readonly id: string; readonly short: string; readonly count: number }
+
+export function SectionIndex({ sections }: { sections: readonly IndexEntry[] }) {
   const [active, setActive] = useState<string | null>(null);
   const row = useRef<HTMLUListElement>(null);
 
@@ -51,7 +52,7 @@ export function SectionIndex({ sections }: { sections: readonly WorkSection[] })
         {sections.map((s, i) => (
           <li key={s.id} className="shrink-0">
             <button type="button" onClick={() => go(s.id)} aria-current={active === s.id ? "true" : undefined} className="gd-chip">
-              <span className="opacity-60">{String(i + 1).padStart(2, "0")}</span>{s.short}<sup>{s.items.length}</sup>
+              <span className="opacity-60">{String(i + 1).padStart(2, "0")}</span>{s.short}<sup>{s.count}</sup>
             </button>
           </li>
         ))}

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { setIntroPhase, useIntroPhase } from "@/lib/intro-store";
 import { INTRO_FAILED } from "@/lib/intro-failsafe";
 import { introIsSkipped } from "@/lib/intro-resume";
-import { FILM_SRC } from "@/lib/intro-video";
+import { introSourceScript } from "@/lib/intro-video";
 import { FullScreenButton } from "@/components/film/FullScreenButton";
 import { getLenis } from "@/lib/lenis-instance";
 import { SelectionReveal } from "./SelectionReveal";
@@ -112,8 +112,8 @@ export function IntroOverlay() {
       <div ref={film} className="intro-film" onClick={() => {}}>
         <video
           ref={video}
+          id="intro-video"
           className="film-video"
-          src={FILM_SRC}
           autoPlay
           muted
           playsInline
@@ -124,6 +124,8 @@ export function IntroOverlay() {
           onEnded={finish}
           onError={finish}
         />
+        {/* sets the video's source before anything else runs: the phone film on phones, the laptop film elsewhere */}
+        <script dangerouslySetInnerHTML={{ __html: introSourceScript }} />
         {!started && !ending && <p aria-live="polite" className="intro-loading">Loading</p>}
         <div className="intro-controls" style={{ opacity: phase === "playing" ? 1 : 0 }}>
           <button type="button" onClick={toggleSound} className="intro-button">

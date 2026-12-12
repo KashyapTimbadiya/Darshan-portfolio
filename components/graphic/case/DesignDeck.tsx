@@ -3,7 +3,7 @@
 import { playSound } from "@/lib/sound/engine";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import { AnimatePresence, motion, useIsPresent, type PanInfo, type Variants } from "motion/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Artwork } from "../Artwork";
 import type { OpenSlot, Slot } from "./types";
 
@@ -39,6 +39,13 @@ export function DesignDeck({ slots, onOpen }: { slots: readonly Slot[]; onOpen: 
   const reduced = usePrefersReducedMotion();
   const count = slots.length;
   const top = slots[at];
+  const strip = useRef<HTMLUListElement>(null);
+  // the strip scrolls sideways (with no bar showing) to keep the design on show in the middle of it
+  useEffect(() => {
+    const list = strip.current, chip = list?.children[at] as HTMLElement | undefined;
+    if (!list || !chip) return;
+    list.scrollTo({ left: chip.offsetLeft - (list.clientWidth - chip.offsetWidth) / 2, behavior: reduced ? "auto" : "smooth" });
+  }, [at, reduced]);
   // one fewer than all of them at most, so there is always a card to bring in as another leaves
   const pile = Array.from({ length: Math.max(1, Math.min(IN_PILE, count - 1)) }, (_, depth) => ({ depth, slot: slots[(at + depth) % count] }));
 
@@ -72,10 +79,10 @@ export function DesignDeck({ slots, onOpen }: { slots: readonly Slot[]; onOpen: 
       </div>
 
       {/* every design of the section at a glance */}
-      <ul className="gd-wide mt-3 flex justify-center gap-1.5">
+      <ul ref={strip} className="gd-no-scrollbar relative mt-2 flex gap-2 overflow-x-auto px-[calc(50%-1.5rem)] py-2">
         {slots.map((slot, i) => (
-          <li key={slot.image.src} className="min-w-0 max-w-12 flex-1">
-            <button type="button" data-sound="none" onClick={() => { if (i !== at) show(i, i > at ? 1 : -1); }} aria-label={`Show ${slot.image.caption}`} aria-current={i === at ? "true" : undefined} className={`relative block h-12 w-full overflow-hidden rounded-md transition-[opacity,transform] duration-300 ${i === at ? "-translate-y-1 opacity-100 ring-2 ring-[var(--gd-accent)]" : "opacity-45"}`}>
+          <li key={slot.image.src} className="size-12 shrink-0">
+            <button type="button" data-sound="none" onClick={() => { if (i !== at) show(i, i > at ? 1 : -1); }} aria-label={`Show ${slot.image.caption}`} aria-current={i === at ? "true" : undefined} className={`relative block size-12 overflow-hidden rounded-md transition-[opacity,transform] duration-300 ${i === at ? "scale-110 opacity-100 ring-2 ring-[var(--gd-accent)]" : "opacity-50"}`}>
               <Artwork image={slot.image} sizes="(min-width: 768px) 1px, 48px" />
             </button>
           </li>
