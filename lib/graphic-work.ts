@@ -6,7 +6,7 @@
  * 1. Put the image (WebP, longest side about 1800px) in the section's folder inside public/work/graphic/.
  * 2. Add one line to that section's `items`. `width` and `height` are the image's real size in pixels: the
  *    page uses them to show the whole design, never cropped.
- * 3. A brochure is one PDF (for the Download button) plus one image for each of its pages.
+ * 3. A brochure is one image for each of its pages.
  */
 export interface WorkImage {
   readonly src: string;
@@ -32,7 +32,6 @@ export interface Brochure {
   readonly client: string;
   readonly kind: string;
   readonly description: string;
-  readonly pdf: string;
   readonly pages: readonly WorkImage[];
 }
 
@@ -148,12 +147,11 @@ export const BANNERS: WorkSection = {
   ],
 };
 
-/** The Brochures section: each one opens page by page, and can be downloaded whole. */
+/** The Brochures section: each one opens page by page. */
 export const BROCHURES: readonly Brochure[] = [
   {
     id: "kavish", title: "Kavish Engineers brochure", client: "Kavish Engineers", kind: "Company brochure",
     description: "The company brochure for a cold press oil machine maker: cover, products, specifications and contact.",
-    pdf: "/work/graphic/brochure/kavish-brochure.pdf",
     pages: [
       image("brochure/kavish-brochure-01", 1191, 1684, "Kavish Engineers brochure, page 1", "Page 01"),
       image("brochure/kavish-brochure-02", 1191, 1684, "Kavish Engineers brochure, page 2", "Page 02"),
@@ -166,7 +164,6 @@ export const BROCHURES: readonly Brochure[] = [
   {
     id: "om", title: "Om Engineering Works brochure", client: "Om Engineering Works", kind: "Product brochure",
     description: "A machinery brochure with product photos and specification tables for oil mill plant machines.",
-    pdf: "/work/graphic/brochure/om-brochure.pdf",
     pages: [
       image("brochure/om-brochure-01", 1191, 1684, "Om Engineering Works brochure, page 1", "Page 01"),
       image("brochure/om-brochure-02", 1191, 1684, "Om Engineering Works brochure, page 2", "Page 02"),

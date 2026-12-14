@@ -19,7 +19,7 @@ export function BrochureSection({ number, onOpen }: { number: number; onOpen: Op
           <p className="gd-mono text-[11px] text-[var(--gd-accent)]">{pad(number)} — Brochures</p>
           <h2 id="gd-brochures-title" className="mt-4 font-extrabold uppercase leading-[0.92] tracking-[-0.04em] max-md:mt-2 max-md:!text-[1.65rem] max-md:leading-none" style={{ fontSize: "clamp(2rem, 4.2vw, 4.2rem)" }}><HoverLetters text="Pages worth turning" /></h2>
         </div>
-        <p className="max-w-md leading-relaxed text-[var(--muted)] max-md:text-sm">Real brochures, laid out for print. Each one lies closed like a real book. Lift a corner with the mouse or your finger and drag the page over: it curls as it turns. You can also enlarge any spread or download the PDF.</p>
+        <p className="max-w-md leading-relaxed text-[var(--muted)] max-md:text-sm">Real brochures, laid out for print. Each one lies closed like a real book. Lift a corner with the mouse or your finger and drag the page over: it curls as it turns. You can also enlarge any spread.</p>
       </motion.div>
 
       {BROCHURES.map((brochure, i) => (

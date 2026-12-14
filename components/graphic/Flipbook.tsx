@@ -304,7 +304,6 @@ export function Flipbook({ brochure, onOpen }: { brochure: Brochure; onOpen: (im
       </div>
       <div className="mt-5 flex flex-wrap justify-center gap-3">
         <button type="button" onClick={() => onOpen(pages, Math.max(0, onShow[onShow.length - 1] ?? 0))} className="btn cursor-pointer">Enlarge {label.toLowerCase()}</button>
-        <a href={brochure.pdf} download className="btn">Download PDF ↓</a>
       </div>
     </div>
   );
