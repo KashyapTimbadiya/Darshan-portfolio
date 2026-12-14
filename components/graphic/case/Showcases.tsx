@@ -1,7 +1,9 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useState, type PointerEvent } from "react";
+import { useState } from "react";
+import { ConnectaHub } from "./ConnectaHub";
+import { FlipCard } from "./FlipCard";
 import type { OpenSlot, Slot } from "./types";
 
 interface Props { readonly slots: readonly Slot[]; readonly onOpen: OpenSlot; readonly label: string }
@@ -9,31 +11,6 @@ const pad = (n: number): string => String(n).padStart(2, "0");
 const EASE = [0.2, 0.8, 0.2, 1] as const;
 
 /* eslint-disable @next/next/no-img-element */
-
-/** Connecta: a row of narrow slices. The one under the pointer opens wide to show its whole post. */
-function Slices({ slots, onOpen, label }: Props) {
-  const [on, setOn] = useState(0);
-  return (
-    <div className="gd-wide mt-10 flex h-[min(560px,64vh)] gap-1.5" onPointerLeave={() => setOn(0)}>
-      {slots.map((s, i) => (
-        <motion.button
-          key={s.image.src}
-          type="button"
-          aria-label={`${label}: ${s.image.caption}`}
-          onPointerEnter={() => setOn(i)}
-          onFocus={() => setOn(i)}
-          onClick={() => onOpen(s)}
-          animate={{ flexGrow: on === i ? 9 : 1 }}
-          transition={{ duration: 0.65, ease: EASE }}
-          className="group relative min-w-0 basis-0 cursor-pointer overflow-hidden border border-[var(--line)] bg-black/30"
-        >
-          <img src={s.image.src} alt={s.image.alt} width={s.image.width} height={s.image.height} loading="lazy" draggable={false} className={`absolute inset-0 size-full object-cover object-top transition-[filter,transform] duration-500 ${on === i ? "scale-100 saturate-100" : "scale-110 saturate-50 brightness-75"}`} />
-          <span className="gd-mono absolute bottom-3 left-1/2 -translate-x-1/2 text-[10px] text-white [text-shadow:0_1px_6px_#000] [writing-mode:vertical-rl]">{pad(i + 1)}</span>
-        </motion.button>
-      ))}
-    </div>
-  );
-}
 
 /** DhanSetu: a hand of cards held from below. The one you point at rises, straightens and comes forward. */
 function Fan({ slots, onOpen, label }: Props) {
@@ -150,35 +127,7 @@ function Board({ slots, onOpen, label }: Props) {
   );
 }
 
-/** Om Engineering Works: the two sides of the card, laid on a table that tilts toward the pointer. */
-function Tilt({ slots, onOpen, label }: Props) {
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const move = (e: PointerEvent<HTMLDivElement>) => {
-    const box = e.currentTarget.getBoundingClientRect();
-    setTilt({ x: ((e.clientX - box.left) / box.width - 0.5) * 2, y: ((e.clientY - box.top) / box.height - 0.5) * 2 });
-  };
-  return (
-    <div className="gd-wide mt-10 grid h-[min(560px,64vh)] place-items-center [perspective:1400px]" onPointerMove={move} onPointerLeave={() => setTilt({ x: 0, y: 0 })}>
-      <motion.div className="relative h-full w-full max-w-[760px] [transform-style:preserve-3d]" animate={{ rotateY: tilt.x * 14, rotateX: tilt.y * -10 }} transition={{ type: "spring", stiffness: 90, damping: 16 }}>
-        {slots.map((s, i) => (
-          <motion.button
-            key={s.image.src}
-            type="button"
-            aria-label={`${label}: ${s.image.caption}`}
-            onClick={() => onOpen(s)}
-            whileHover={{ scale: 1.04 }}
-            style={{ transform: `translateZ(${i * 90}px) translate(${i * 6 - 3}%, 0) rotate(${i ? 4 : -5}deg)`, width: "min(430px, 62%)", left: i ? "auto" : 0, right: i ? 0 : "auto", top: i ? "auto" : "2%", bottom: i ? "2%" : "auto" }}
-            className="absolute aspect-[1800/1029] cursor-pointer overflow-hidden shadow-[0_40px_60px_-20px_rgba(0,0,0,.85)] ring-1 ring-white/25"
-          >
-            <img src={s.image.src} alt={s.image.alt} width={s.image.width} height={s.image.height} loading="lazy" draggable={false} className="size-full object-cover" />
-          </motion.button>
-        ))}
-      </motion.div>
-    </div>
-  );
-}
-
-const SHOWCASE: Readonly<Record<string, (p: Props) => React.ReactElement>> = { connecta: Slices, dhansetu: Fan, kavish: Index, vedpras: Board, om: Tilt };
+const SHOWCASE: Readonly<Record<string, (p: Props) => React.ReactElement>> = { connecta: ConnectaHub, dhansetu: Fan, kavish: Index, vedpras: Board, om: FlipCard };
 
 /** Every company's work is shown in its own way; null where a section has no showcase of its own. */
 export function Showcase({ id, ...rest }: Props & { readonly id: string }): React.ReactElement | null {

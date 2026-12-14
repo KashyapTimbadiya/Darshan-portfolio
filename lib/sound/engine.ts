@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
-import type { Rig } from "./synth";
-import { VOICES, type SoundName } from "./voices";
+import { loadRecording, type Rig } from "./synth";
+import { PAGE_TURN, VOICES, type SoundName } from "./voices";
 
 /**
  * The one place sound is made. A sound plays only if all of this is true: the visitor has not switched sound
@@ -65,6 +65,7 @@ function build(): Rig {
   const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
   const data = noise.getChannelData(0);
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  void loadRecording(ctx, PAGE_TURN).catch(() => {});
   return { ctx, out: master, room, noise };
 }
 

@@ -55,7 +55,7 @@ export function BannerSection({ section, number, slots, onOpen }: { section: Wor
           </ul>
         </div>
       </motion.div>
-      <motion.div className="mt-8 max-md:mt-4" initial={{ opacity: 0, y: 60 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 1, ease: EASE }}>
+      <motion.div className="mt-8 overflow-x-clip max-md:mt-4" initial={{ opacity: 0, y: 60 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 1, ease: EASE }}>
         <Row slots={top} way="forward" seconds={56} tilt={-2} onOpen={onOpen} />
         <Row slots={bottom} way="back" seconds={48} tilt={-2} onOpen={onOpen} />
       </motion.div>

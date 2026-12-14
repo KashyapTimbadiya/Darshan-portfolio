@@ -26,11 +26,12 @@ export function GraphicSection({ section, number, slots, onOpen }: { section: Wo
           </ul>
         </div>
       </motion.div>
-      {/* a 3D carousel that fits one screen on wider screens; on phones a pile to swipe through */}
-      <div className="max-md:hidden">
+      {/* a 3D carousel that fits one screen on wider screens; on phones a pile to swipe through.
+          The visiting card is one object with two sides, so it is the same single turning card everywhere. */}
+      <div className={section.id === "om" ? "" : "max-md:hidden"}>
         {HAS_SHOWCASE(section.id) ? <Showcase id={section.id} slots={slots} onOpen={onOpen} label={section.title} /> : <CoverFlow slots={slots} onOpen={onOpen} label={section.title} />}
       </div>
-      <DesignDeck slots={slots} onOpen={onOpen} />
+      {section.id !== "om" && <DesignDeck slots={slots} onOpen={onOpen} />}
     </section>
   );
 }

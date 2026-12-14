@@ -29,7 +29,7 @@ const INTRO = {
   stats: [["Sections", String(GRAPHIC_WORK.length + 2).padStart(2, "0")], ["Brochures", String(BROCHURES.length).padStart(2, "0")]],
 } as const;
 
-const INDEX: readonly IndexEntry[] = [...GRAPHIC_WORK.map((s) => ({ id: s.id, short: s.short, count: s.items.length })), { id: BANNERS.id, short: BANNERS.short, count: BANNERS.items.length }, { id: "brochures", short: "Brochures", count: BROCHURE_PAGES }];
+const INDEX: readonly IndexEntry[] = [...GRAPHIC_WORK.map((s) => ({ id: s.id, short: s.short, count: s.id === "om" ? 1 : s.items.length })), { id: BANNERS.id, short: BANNERS.short, count: BANNERS.items.length }, { id: "brochures", short: "Brochures", count: BROCHURE_PAGES }];
 
 /** What is enlarged: a design, within the list it was chosen from (so the arrows step through that list). */
 interface Zoom { readonly images: readonly WorkImage[]; readonly start: number }

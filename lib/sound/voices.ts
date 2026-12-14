@@ -1,4 +1,4 @@
-import { air, bell, note, tone, type Rig } from "./synth";
+import { air, bell, note, recording, tone, type Rig } from "./synth";
 
 /**
  * Every sound on the site. `gap` is the shortest time between two plays of the same sound, in milliseconds:
@@ -8,6 +8,8 @@ interface Voice {
   readonly gap: number;
   readonly play: (rig: Rig, pitch: number, at: number) => void;
 }
+
+export const PAGE_TURN = "/sounds/page-turn.wav";
 
 const voice = (gap: number, play: Voice["play"]): Voice => ({ gap, play });
 
@@ -58,13 +60,10 @@ export const VOICES = {
   // moving to another page: a short, light sweep
   page: voice(500, (r, _, at) => { air(r, { at, level: 0.07, attack: 0.12, length: 0.22, from: 500, to: 2400, wet: 0.35 }); bell(r, note(10), { at: at + 0.14, level: 0.05, length: 0.4 }); }),
 
-  // a brochure page turning: one soft swish of paper, with no second hit after it
-  pageTurn: voice(260, (r, _, at) => {
-    air(r, { at, level: 0.15, attack: 0.07, length: 0.3, from: 1800, to: 5600, q: 0.7, wet: 0.15 });
-    air(r, { at, level: 0.06, attack: 0.07, length: 0.3, from: 2200, to: 800, q: 0.6, filter: "lowpass", wet: 0.1 });
-  }),
-  // a page lifted and let fall back: the same swish, shorter and quieter
-  pageBack: voice(260, (r, _, at) => air(r, { at, level: 0.08, attack: 0.05, length: 0.16, from: 1600, to: 3800, q: 0.8, wet: 0.12 })),
+  // a brochure page turning: a recording of a real flip
+  pageTurn: voice(260, (r, _, at) => recording(r, PAGE_TURN, { at, level: 0.9 })),
+  // a page lifted and let fall back: the same, just as loud, so no movement of a page seems silent
+  pageBack: voice(260, (r, _, at) => recording(r, PAGE_TURN, { at, level: 0.9 })),
 
   // the pull-cord: a switch, higher for light than for dark
   switch: voice(250, (r, p, at) => { air(r, { at, level: 0.15, attack: 0.001, length: 0.02, from: 3000, q: 5 }); bell(r, note(5 + p), { at: at + 0.03, level: 0.1, length: 0.45 }); }),

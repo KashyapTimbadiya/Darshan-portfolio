@@ -93,3 +93,33 @@ export function air(rig: Rig, { at = 0, level = 0.12, attack = 0.02, length = 0.
   source.start(start);
   source.stop(start + attack + length + 0.05);
 }
+
+// recordings, each fetched and decoded once
+const recordings = new Map<string, Promise<AudioBuffer>>();
+
+/** Fetches a recording ahead of time, so its first play is not late. */
+export function loadRecording(ctx: AudioContext, url: string): Promise<AudioBuffer> {
+  let found = recordings.get(url);
+  if (!found) {
+    found = fetch(url).then((reply) => {
+      if (!reply.ok) throw new Error(`no sound at ${url}`);
+      return reply.arrayBuffer();
+    }).then((bytes) => ctx.decodeAudioData(bytes));
+    recordings.set(url, found);
+    found.catch(() => recordings.delete(url)); // a failed fetch is tried again next time
+  }
+  return found;
+}
+
+/** Plays a recorded sound. If it cannot be had, the site simply stays silent. */
+export function recording(rig: Rig, url: string, { at = 0, level = 1, wet = 0 }: { at?: number; level?: number; wet?: number } = {}): void {
+  void loadRecording(rig.ctx, url).then((buffer) => {
+    const source = rig.ctx.createBufferSource();
+    source.buffer = buffer;
+    const gain = rig.ctx.createGain();
+    gain.gain.value = level;
+    source.connect(gain);
+    connect(rig, gain, wet);
+    source.start(rig.ctx.currentTime + at);
+  }).catch(() => {});
+}
